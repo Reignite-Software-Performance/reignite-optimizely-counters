@@ -10,7 +10,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
     /// </summary>
     public static class ApplicationInsightsBridge
     {
-        private const string EventSourceName = "Optimizely-Performance";
+        private const string EventSourceName = CounterNames.EventSourceName;
 
         /// <summary>
         /// Attempts to configure Application Insights to collect our EventCounters.

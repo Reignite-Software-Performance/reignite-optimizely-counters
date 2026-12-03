@@ -93,7 +93,7 @@ public class EventCounterMetricTracker : IMetricTracker
 ### 3. EventSource Creates EventCounters
 
 ```csharp
-[EventSource(Name = "Optimizely-Performance")]
+[EventSource(Name = "Reignite.Optimizely")]
 public sealed class OptimizelyPerformanceEventSource : EventSource
 {
     private Dictionary<string, EventCounter> _counters;
@@ -114,7 +114,7 @@ public sealed class OptimizelyPerformanceEventSource : EventSource
 ### 4. Telemetry Systems Auto-Collect
 
 **Application Insights** (if installed):
-- `EventCounterCollectionModule` automatically discovers `Optimizely-Performance` EventSource
+- `EventCounterCollectionModule` automatically discovers `Reignite.Optimizely` EventSource
 - Collects all EventCounters and sends to Application Insights
 - No configuration needed if AI SDK is present
 
@@ -125,7 +125,7 @@ public sealed class OptimizelyPerformanceEventSource : EventSource
 
 **dotnet-counters** (dev tool):
 ```bash
-dotnet-counters monitor --process-id <pid> Optimizely-Performance
+dotnet-counters monitor --process-id <pid> Reignite.Optimizely
 ```
 
 ---
@@ -261,7 +261,7 @@ Optimizely.Commerce.Orders.SaveOperations[OrderType=Cart,Success=true]
 
 **EventCounter Collection** (usually automatic):
 - Microsoft.ApplicationInsights.AspNetCore 2.15+ includes EventCounterCollectionModule
-- Automatically discovers `Optimizely-Performance` EventSource
+- Automatically discovers `Reignite.Optimizely` EventSource
 - No additional configuration needed
 
 ### DataDog
@@ -288,7 +288,7 @@ services.AddOpenTelemetry()
     {
         builder.AddEventCountersInstrumentation(options =>
         {
-            options.AddEventSources("Optimizely-Performance");
+            options.AddEventSources("Reignite.Optimizely");
         });
     });
 ```
@@ -352,7 +352,7 @@ EventCounters are **10-100x faster** than direct telemetry client calls.
 
 **Debug**:
 ```bash
-dotnet-counters monitor --process-id <pid> Optimizely-Performance
+dotnet-counters monitor --process-id <pid> Reignite.Optimizely
 ```
 
 ### "Metrics work locally but not in production"

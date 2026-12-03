@@ -22,7 +22,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
         private static readonly IReadOnlyList<string> AllCounterNames = BuildCounterNames();
 
         /// <summary>
-        /// Gets all counter names that are published by Optimizely-Performance EventSource.
+        /// Gets all counter names that are published by the Reignite.Optimizely EventSource.
         /// Application Insights should be configured to collect these.
         /// </summary>
         public static IEnumerable<string> GetAllCounterNames() => AllCounterNames;

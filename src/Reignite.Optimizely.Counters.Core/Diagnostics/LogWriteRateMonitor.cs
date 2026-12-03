@@ -95,7 +95,7 @@ namespace Reignite.Optimizely.Counters.Core.Diagnostics
                     logger?.LogWarning(
                         ex,
                         "Log write rate counters could not attach to the host's logging. The three " +
-                        "Optimizely.Runtime.Logging counters will stay at zero; nothing else is affected.");
+                        "logging-* counters will stay at zero; nothing else is affected.");
                 }
 
                 return true;
