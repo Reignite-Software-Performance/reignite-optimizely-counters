@@ -44,13 +44,13 @@ The OptiCounters project uses the **Decorator Pattern** to intercept Optimizely 
 #### Key Metrics
 
 ```
-Optimizely.CMS.Content.LoadTimeMs (by Operation)
-Optimizely.CMS.Content.LoadOperations (by Operation, Success)
-Optimizely.CMS.Content.ItemsLoaded (by Operation)
-Optimizely.CMS.Content.SaveTimeMs (by Type)
-Optimizely.CMS.Content.SaveOperations (by Type, Success)
-Optimizely.CMS.Content.PublishTimeMs (by Type)
-Optimizely.CMS.Content.PublishOperations (by Type, Success)
+content-load-ms (by Operation)
+content-load-count (by Operation, Success)
+content-items-loaded (by Operation)
+content-save-ms (by Type)
+content-save-count (by Type, Success)
+content-publish-ms (by Type)
+content-publish-count (by Type, Success)
 ```
 
 #### Registration
@@ -91,11 +91,11 @@ context.Services.Intercept<IContentLoader>(
 #### Key Metrics
 
 ```
-Optimizely.Commerce.Orders.SaveTimeMs (by OrderType)
-Optimizely.Commerce.Orders.SaveOperations (by OrderType, Success)
-Optimizely.Commerce.Orders.LoadTimeMs (by OrderType)
-Optimizely.Commerce.Orders.CartLineItemCount
-Optimizely.Commerce.Orders.CartTotal (by Currency)
+orders-save-ms (by OrderType)
+orders-save-count (by OrderType, Success)
+orders-load-ms (by OrderType)
+orders-cart-line-item-count
+orders-cart-total (by Currency)
 ```
 
 ---

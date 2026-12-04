@@ -1,5 +1,10 @@
 # Implementation Roadmap
 
+> **Note (2026-12-03):** the counter names below predate the rename to the .NET
+> convention (dotted EventSource, kebab-case counters). The live set is
+> `src/Reignite.Optimizely.Counters.Core/Telemetry/CounterNames.cs`, which is the
+> single source of truth; treat these lines as history, not a contract.
+
 ## Current Status: Foundation Complete ✅
 
 The core infrastructure is in place and ready for counter implementations.

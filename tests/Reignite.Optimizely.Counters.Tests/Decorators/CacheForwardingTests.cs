@@ -57,9 +57,9 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
 
             MetricFlush.Run(decorator);
 
-            Assert.Equal(75.0, ValueOf(tracker, "Optimizely.CMS.Cache.HitRate"), precision: 6);
-            Assert.Equal(25.0, ValueOf(tracker, "Optimizely.CMS.Cache.MissRate"), precision: 6);
-            Assert.Equal(4.0, ValueOf(tracker, "Optimizely.CMS.Cache.Operations"), precision: 6);
+            Assert.Equal(75.0, ValueOf(tracker, "cache-hit-rate"), precision: 6);
+            Assert.Equal(25.0, ValueOf(tracker, "cache-miss-rate"), precision: 6);
+            Assert.Equal(4.0, ValueOf(tracker, "cache-operations"), precision: 6);
         }
 
         [Fact]
@@ -75,7 +75,7 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
             MetricFlush.Run(decorator);
 
             // Three invalidations over the 60 second reporting window.
-            Assert.Equal(3.0 / 60.0, ValueOf(tracker, "Optimizely.CMS.Cache.InvalidationsPerSecond"), precision: 6);
+            Assert.Equal(3.0 / 60.0, ValueOf(tracker, "cache-invalidations-per-second"), precision: 6);
         }
 
         [Fact]
@@ -97,19 +97,19 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
             // hint that two of them left five other nodes holding stale entries.
             Assert.Equal(
                 3.0 / 60.0,
-                ValueOf(tracker, "Optimizely.CMS.Cache.SynchronizedInvalidationsPerSecond"),
+                ValueOf(tracker, "cache-synchronized-invalidations-per-second"),
                 precision: 6);
             Assert.Equal(
                 2.0 / 60.0,
-                ValueOf(tracker, "Optimizely.CMS.Cache.LocalOnlyInvalidationsPerSecond"),
+                ValueOf(tracker, "cache-local-only-invalidations-per-second"),
                 precision: 6);
             Assert.Equal(
                 1.0 / 60.0,
-                ValueOf(tracker, "Optimizely.CMS.Cache.RemoteInvalidationsPerSecond"),
+                ValueOf(tracker, "cache-remote-invalidations-per-second"),
                 precision: 6);
             Assert.Equal(
                 6.0 / 60.0,
-                ValueOf(tracker, "Optimizely.CMS.Cache.InvalidationsPerSecond"),
+                ValueOf(tracker, "cache-invalidations-per-second"),
                 precision: 6);
         }
 
@@ -129,11 +129,11 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
             // afford - it is read to rule a fault out.
             Assert.Equal(
                 0.0,
-                ValueOf(tracker, "Optimizely.CMS.Cache.LocalOnlyInvalidationsPerSecond"),
+                ValueOf(tracker, "cache-local-only-invalidations-per-second"),
                 precision: 6);
             Assert.Equal(
                 0.0,
-                ValueOf(tracker, "Optimizely.CMS.Cache.RemoteInvalidationsPerSecond"),
+                ValueOf(tracker, "cache-remote-invalidations-per-second"),
                 precision: 6);
         }
 
@@ -151,7 +151,7 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
             // per minute here rather than dropping back to nothing.
             Assert.Equal(
                 0.0,
-                ValueOf(tracker, "Optimizely.CMS.Cache.LocalOnlyInvalidationsPerSecond"),
+                ValueOf(tracker, "cache-local-only-invalidations-per-second"),
                 precision: 6);
         }
 
@@ -171,19 +171,19 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
             // documented as not summing to the total rather than asserted to.
             Assert.Equal(
                 1.0 / 60.0,
-                ValueOf(tracker, "Optimizely.CMS.Cache.InvalidationsPerSecond"),
+                ValueOf(tracker, "cache-invalidations-per-second"),
                 precision: 6);
             Assert.Equal(
                 0.0,
-                ValueOf(tracker, "Optimizely.CMS.Cache.SynchronizedInvalidationsPerSecond"),
+                ValueOf(tracker, "cache-synchronized-invalidations-per-second"),
                 precision: 6);
             Assert.Equal(
                 0.0,
-                ValueOf(tracker, "Optimizely.CMS.Cache.LocalOnlyInvalidationsPerSecond"),
+                ValueOf(tracker, "cache-local-only-invalidations-per-second"),
                 precision: 6);
             Assert.Equal(
                 0.0,
-                ValueOf(tracker, "Optimizely.CMS.Cache.RemoteInvalidationsPerSecond"),
+                ValueOf(tracker, "cache-remote-invalidations-per-second"),
                 precision: 6);
         }
 #endif
@@ -203,8 +203,8 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
             // The second flush saw no traffic, so it reports operations but not a hit rate.
             // A carried-over hit rate would read as real traffic in a dashboard.
             var second = tracker.Metrics.Skip(afterFirst).Select(m => m.Name).ToList();
-            Assert.DoesNotContain("Optimizely.CMS.Cache.HitRate", second);
-            Assert.Contains("Optimizely.CMS.Cache.Operations", second);
+            Assert.DoesNotContain("cache-hit-rate", second);
+            Assert.Contains("cache-operations", second);
         }
 
         private static double ValueOf(RecordingMetricTracker tracker, string name) =>

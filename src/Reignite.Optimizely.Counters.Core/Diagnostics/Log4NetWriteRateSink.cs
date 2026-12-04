@@ -189,7 +189,7 @@ namespace Reignite.Optimizely.Counters.Core.Diagnostics
             {
                 logger?.LogWarning(
                     "log4net is loaded but no configured repository exposed a root logger, so log " +
-                    "write rate counters were not attached. The three Optimizely.Runtime.Logging " +
+                    "write rate counters were not attached. The three logging-* " +
                     "counters will stay at zero.");
 
                 return null;
