@@ -8,7 +8,7 @@ namespace Reignite.Optimizely.Counters.Infrastructure
     public interface IPerformanceCounter
     {
         /// <summary>
-        /// Gets the name of the counter (e.g., "Optimizely.CMS.Content.LoadsPerSecond").
+        /// Gets the name of the counter (e.g., "content-loads-per-second").
         /// </summary>
         string Name { get; }
 

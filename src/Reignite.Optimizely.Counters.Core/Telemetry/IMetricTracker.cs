@@ -22,7 +22,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
         /// <summary>
         /// Tracks a metric value.
         /// </summary>
-        /// <param name="name">Metric name (e.g., "Optimizely.CMS.Content.LoadTimeMs")</param>
+        /// <param name="name">Metric name (e.g., "content-load-ms")</param>
         /// <param name="value">Metric value</param>
         void TrackMetric(string name, double value);
 

@@ -16,7 +16,7 @@ make these numbers appear.
 
 This package makes them appear. It wraps the Optimizely services that do the work in instrumented
 decorators, publishes the timings and rates as .NET EventCounters on an EventSource named
-`Optimizely-Performance` — and, on V12 and V13, to a `Meter` of the same name for OpenTelemetry —
+`Reignite.Optimizely` — and, on V12 and V13, to a `Meter` of the same name for OpenTelemetry —
 and where the host supports it, subscribes Application Insights to them automatically. The metrics
 land in `customMetrics` next to your existing telemetry, queryable in Kusto and chartable against
 request duration. Install, restart, no code changes.
@@ -49,8 +49,8 @@ actually stopped your threads, which nothing maintains.
 
 ## Why you'd want this
 
-- **Attribute the latency.** Request duration says the site is slow. `Optimizely.CMS.Content.LoadTimeMs`,
-  `Optimizely.CMS.Cache.HitRate` and `Optimizely.Commerce.Orders.SaveTimeMs` say which layer is
+- **Attribute the latency.** Request duration says the site is slow. `content-load-ms`,
+  `cache-hit-rate` and `orders-save-ms` say which layer is
   slow, and whether the cause is volume or per-call cost.
 - **See the N+1 before it reaches production.** `LoadOperations` against `LoadTimeMs` separates
   "one slow load" from "four hundred fast ones", which is the single most common Optimizely
@@ -156,9 +156,9 @@ The package publishes whether or not anything is listening. To see the numbers y
   [OpenTelemetry, Azure Monitor and Application Insights 3.x](#opentelemetry-azure-monitor-and-application-insights-3x)
   if you are on anything newer.
 - **OpenTelemetry, `UseAzureMonitor()` or Application Insights SDK 3.x** on V12 or V13 — one line,
-  `.WithMetrics(m => m.AddMeter("Optimizely-Performance"))`.
-- **DataDog** — discovers the `Optimizely-Performance` source on its own.
-- **`dotnet-counters`** on V12 or V13 — `dotnet-counters monitor --process-id <pid> Optimizely-Performance`.
+  `.WithMetrics(m => m.AddMeter("Reignite.Optimizely"))`.
+- **DataDog** — discovers the `Reignite.Optimizely` source on its own.
+- **`dotnet-counters`** on V12 or V13 — `dotnet-counters monitor --process-id <pid> Reignite.Optimizely`.
 - **PerfView or your own `EventListener`** on V11, where `dotnet-counters` cannot attach.
 
 On V11 the SQL connection pool counters are the exception and do reach Application Insights
@@ -187,12 +187,12 @@ nothing in the startup log or the portal would have told you. AI Classic 2.x ret
 31 March 2027, which puts a date on it.
 
 So every counter is published twice on V12 and V13: to the EventSource, and to a
-`System.Diagnostics.Metrics` meter named `Optimizely-Performance` — the same name, and the same
+`System.Diagnostics.Metrics` meter named `Reignite.Optimizely` — the same name, and the same
 counter names on it. Subscribe with one line:
 
 ```csharp
 builder.Services.AddOpenTelemetry()
-    .WithMetrics(metrics => metrics.AddMeter("Optimizely-Performance"));
+    .WithMetrics(metrics => metrics.AddMeter("Reignite.Optimizely"));
 ```
 
 or, on the Azure Monitor distro:
@@ -200,7 +200,7 @@ or, on the Azure Monitor distro:
 ```csharp
 builder.Services.AddOpenTelemetry()
     .UseAzureMonitor()
-    .WithMetrics(metrics => metrics.AddMeter("Optimizely-Performance"));
+    .WithMetrics(metrics => metrics.AddMeter("Reignite.Optimizely"));
 ```
 
 Both paths run at once and neither is a fallback for the other, because neither reaches every host:
@@ -273,6 +273,7 @@ changing and leave the rest out.
         "CacheLock":         { "Enabled": true, "QueueDepthThreshold": 10 }
       },
       "Cache":   { "Cascade": { "Enabled": true, "LargeRemovalThreshold": 1000 } },
+      "Find":    { "Enabled": true },
       "Logging": { "Enabled": true },
       "Http":    { "Enabled": true, "LogSharedCacheConflicts": true },
       "Meter":   { "Enabled": true },
@@ -320,23 +321,24 @@ unrecognised keys, which is the one behaviour a settings file most needs to be t
 
 ## What is instrumented
 
-Seventy-five counters, from six decorated services, four probes, the host's logging pipeline, the
+Eighty-four counters, from seven decorated services, four probes, the host's logging pipeline, the
 responses the site sends and the process itself. This is the whole list — the package instruments a
 finite, hand-maintained set of seams rather than crawling for things to wrap.
 
 One thing under this heading is not a counter. [What was deployed](#what-was-deployed) records the
-assemblies in the bin folder, so that a move in any of the seventy-five can be attributed to a
+assemblies in the bin folder, so that a move in any of the eighty-four can be attributed to a
 change in the build rather than to a change in traffic.
 
 ### From the decorators
 
 | Prefix | Counters |
 | --- | --- |
-| `Optimizely.CMS.Content.` | `LoadTimeMs`, `LoadOperations`, `SaveTimeMs`, `SaveOperations`, `PublishTimeMs`, `PublishOperations`, `DeleteTimeMs`, `DeleteOperations`, `MoveTimeMs`, `MoveOperations`, `ItemsLoaded` |
-| `Optimizely.CMS.Cache.` | `HitRate`, `MissRate`, `InvalidationsPerSecond`, `Operations`, `SynchronizedInvalidationsPerSecond`, `LocalOnlyInvalidationsPerSecond`, `RemoteInvalidationsPerSecond` |
-| `Optimizely.CMS.Cache.` *(cascade — V12/V13)* | `RemovalFanOut`, `RemoteRemovalFanOut`, `InsertFanOut`, `RemovalDurationMs`, `InsertTtlSeconds`, `EvictionsExpired`, `EvictionsCapacity`, `EvictionsReplaced`, `EvictionsTokenExpired` |
-| `Optimizely.CMS.Events.` | `EventsPerSecond`, `RemoteEventsPerSecond`, `RemoteEventFailuresPerSecond`, `AverageRemoteEventDeliveryTimeMs` *(V13 only)* |
-| `Optimizely.Commerce.Orders.` | `SaveTimeMs`, `SaveOperations`, `LoadTimeMs`, `LoadOperations`, `CreateTimeMs`, `CreateOperations`, `DeleteTimeMs`, `DeleteOperations`, `CartLineItemCount`, `CartTotal`, `CartsLoaded` |
+| `content-` | `LoadTimeMs`, `LoadOperations`, `SaveTimeMs`, `SaveOperations`, `PublishTimeMs`, `PublishOperations`, `DeleteTimeMs`, `DeleteOperations`, `MoveTimeMs`, `MoveOperations`, `ItemsLoaded` |
+| `cache-` | `HitRate`, `MissRate`, `InvalidationsPerSecond`, `Operations`, `SynchronizedInvalidationsPerSecond`, `LocalOnlyInvalidationsPerSecond`, `RemoteInvalidationsPerSecond` |
+| `cache-` *(cascade — V12/V13)* | `RemovalFanOut`, `RemoteRemovalFanOut`, `InsertFanOut`, `RemovalDurationMs`, `InsertTtlSeconds`, `EvictionsExpired`, `EvictionsCapacity`, `EvictionsReplaced`, `EvictionsTokenExpired` |
+| `events-` | `EventsPerSecond`, `RemoteEventsPerSecond`, `RemoteEventFailuresPerSecond`, `AverageRemoteEventDeliveryTimeMs` *(V13 only)* |
+| `find-` *(Optimizely Find — V11/V12 sites that have it)* | `query-ms`, `query-count`, `query-failures`, `index-ms`, `index-count`, `index-failures`, `delete-ms`, `delete-count`, `delete-failures` |
+| `orders-` | `SaveTimeMs`, `SaveOperations`, `LoadTimeMs`, `LoadOperations`, `CreateTimeMs`, `CreateOperations`, `DeleteTimeMs`, `DeleteOperations`, `CartLineItemCount`, `CartTotal`, `CartsLoaded` |
 
 Every timed operation emits a `TimeMs` and an `Operations` counter as a pair, so a duration can
 always be read against the call count that produced it.
@@ -381,6 +383,47 @@ The decorated services:
 | `IMemoryCache` | CMS | V12, V13 — the layer the cascade counters are measured at. V11 caches through `HttpRuntime.Cache`, which has no such layer beneath the object cache |
 | `IEventPublisher` | CMS | V13 only — V11 and V12 raise events through the static `Event` class, which has no seam to decorate |
 | `IOrderRepository` | Commerce | V11, V12, V13 |
+| `EPiServer.Find.IClient` | CMS | Sites that have Optimizely Find: Find 13 on V11, Find 14–17 on V12. Find has no CMS 13 line. See [Find](#find) |
+
+### Find
+
+Optimizely Find is licensed and installed separately, so this package does not reference it: a
+reference would put Find in the package's dependency list and force it onto every site that does not
+use it. The Find client is found by name at startup and decorated only when it is there. A site
+without Find loses nothing and the startup log says why no `find-` counter will appear; the
+`Find:Enabled` setting leaves `IClient` exactly as Find registered it.
+
+Three groups of calls, each with a duration, a count and a failure counter:
+
+| Group | Calls | What one count is |
+| --- | --- | --- |
+| `query` | `Search`, `SearchForType`, `MultiSearch` | One round trip to the Find service — a multi-search of five queries is one |
+| `index` | `Index` (single and bulk), `Update(id, body)` | One call that writes documents. A bulk index is one, however many documents it carries |
+| `delete` | `Delete`, `DeleteByQuery` | One call that removes documents |
+
+`*-ms` records **successful** calls only. A failed call has no latency worth averaging — it is
+usually a timeout, and one of those drags the mean toward the timeout setting — so its occurrence is
+what `*-failures` is for. `*-count` is every attempt, successful or not, so `failures / count` is the
+failure rate. A caller cancelling a request is not Find failing and is not counted as a failure.
+Where Find 17 or later exposes an `*Async` member it is counted as the operation it mirrors, when the
+task settles.
+
+What is **not** counted, so nobody reads a flat line as "no search activity":
+
+- **The fluent `client.Update<T>(id).Field(...)` builder.** Find constructs it over the concrete
+  `Client` rather than the interface, so there is nothing to intercept. The explicit
+  `Update(id, body)` overloads are counted.
+- **Reads by id** (`Get`, `GetWithMeta`). They are not queries and are not instrumented.
+- **A client built outside the container** with `Client.CreateFromConfig()`. Everything resolved
+  from the container is counted, including `SearchClient.Instance`, which resolves from it.
+- **The indexing queue depth.** The queue lives in the Find service, not the client, so there is
+  nothing client-side to read.
+
+One consequence of how Find works is worth knowing. `client.Search<T>()` returns a builder bound to
+the client that created it, and `GetResult()` runs through that client, so a decorator that merely
+forwards would see only the rarely used `Search(SearchRequestBody, ...)` overload and miss almost every
+real query. The builder is re-homed onto the decorator before it is returned; this is covered by tests
+that run a real Find client against a local stand-in for the service.
 
 ### From the probes
 
@@ -389,10 +432,10 @@ below-normal priority, so on a saturated machine it yields to the work it is mea
 
 | Prefix | Counters | Versions |
 | --- | --- | --- |
-| `Optimizely.CMS.Cache.` | `LockWaitingWriters`, `LockWaitingReaders`, `LockCurrentReaders`, `LockWriteHeldPercent` | V12, V13 |
-| `Optimizely.Runtime.ThreadPool.` | `QueueDelayMs`, `BusyWorkerThreads`, `BusyIoThreads`, `StarvationSamples` | V11, V12, V13 |
-| `Optimizely.Runtime.GC.` | `Gen0PauseMs`, `Gen1PauseMs`, `Gen2PauseMs`, `Gen2BackgroundPauseMs`, `PauseTimePercent`, `IntervalPauseMs`, `PauseDutyCyclePercent` | V12, V13 |
-| `Optimizely.Runtime.Contention.` | `ContentionsPerSecond`, `BurstContentions`, `BurstWaitP50Ms`, `BurstWaitP95Ms`, `BurstWaitMaxMs` | V12, V13 |
+| `cache-` | `LockWaitingWriters`, `LockWaitingReaders`, `LockCurrentReaders`, `LockWriteHeldPercent` | V12, V13 |
+| `threadpool-` | `QueueDelayMs`, `BusyWorkerThreads`, `BusyIoThreads`, `StarvationSamples` | V11, V12, V13 |
+| `gc-` | `Gen0PauseMs`, `Gen1PauseMs`, `Gen2PauseMs`, `Gen2BackgroundPauseMs`, `PauseTimePercent`, `IntervalPauseMs`, `PauseDutyCyclePercent` | V12, V13 |
+| `contention-` | `ContentionsPerSecond`, `BurstContentions`, `BurstWaitP50Ms`, `BurstWaitP95Ms`, `BurstWaitMaxMs` | V12, V13 |
 
 - **Cache lock.** Samples the queue on the `ReaderWriterLockSlim` that Optimizely's memory cache
   serialises every write behind, without ever acquiring it — four property reads, so sampling
@@ -421,7 +464,7 @@ below-normal priority, so on a saturated machine it yields to the work it is mea
 
 | Prefix | Counters | Versions |
 | --- | --- | --- |
-| `Optimizely.Runtime.Logging.` | `WritesPerSecond`, `WarningsPerSecond`, `ErrorsPerSecond` | V11, V12, V13 |
+| `logging-` | `WritesPerSecond`, `WarningsPerSecond`, `ErrorsPerSecond` | V11, V12, V13 |
 
 Neither a decorator nor a probe. Logging is a genuine capacity problem rather than a diagnostic
 afterthought — a site that starts writing a warning per request is spending real time formatting,
@@ -458,7 +501,7 @@ log write would make this the expensive thing on the page.
 
 | Prefix | Counters | Versions |
 | --- | --- | --- |
-| `Optimizely.Runtime.Http.` | `ResponsesPerSecond`, `PublicPercent`, `PrivatePercent`, `RevalidatePercent`, `NoStorePercent`, `NoDirectivePercent`, `FreshnessSeconds`, `ValidatorPercent`, `SharedCacheConflictPercent` | V11, V12, V13 |
+| `http-` | `ResponsesPerSecond`, `PublicPercent`, `PrivatePercent`, `RevalidatePercent`, `NoStorePercent`, `NoDirectivePercent`, `FreshnessSeconds`, `ValidatorPercent`, `SharedCacheConflictPercent` | V11, V12, V13 |
 
 Every other counter in this package measures work the process did. This one measures work it told
 somebody else not to make it do again — and that is the only part of a site's performance whose
@@ -522,7 +565,7 @@ every share is computed against.
 
 | Prefix | Counters | Versions |
 | --- | --- | --- |
-| `Optimizely.Runtime.Process.` | `UptimeSeconds` | V11, V12, V13 |
+| `process-` | `UptimeSeconds` | V11, V12, V13 |
 
 The cheapest counter here and the one that most often changes what another chart means. Almost
 everything above is a rate or an average over a warm process, and for the first minutes after a
@@ -644,8 +687,8 @@ Azure.
                               EventCounterMetricTracker          MeterMetricTracker (V12/V13)
                                                   |                           |
                                                   v                           v
-                    OptimizelyPerformanceEventSource            Meter ("Optimizely-Performance")
-                             ("Optimizely-Performance")                       |
+                    OptimizelyPerformanceEventSource            Meter ("Reignite.Optimizely")
+                             ("Reignite.Optimizely")                       |
                                                   |                           v
                     +-----------------------------+------+       OpenTelemetry / Azure Monitor
                     v                             v      v        / AI SDK 3.x  (.AddMeter)
@@ -716,12 +759,12 @@ Set `Reignite.Optimizely.Counters.CMS.Initialization` and
        ...
 [INFO] Telemetry Detection: Telemetry Systems: Application Insights 2.22.0.997, EventCounters
 [INFO] Registered 83 EventCounters with Application Insights, from 2 event sources
-[INFO] The same counters are also published to the 'Optimizely-Performance' meter. Collect them
+[INFO] The same counters are also published to the 'Reignite.Optimizely' meter. Collect them
        from OpenTelemetry, Azure Monitor or Application Insights SDK 3.x with
-       .WithMetrics(m => m.AddMeter("Optimizely-Performance")), which is the only path that works
+       .WithMetrics(m => m.AddMeter("Reignite.Optimizely")), which is the only path that works
        once EventCounter collection is gone.
 [INFO] Registered IMetricTracker: EventCounterMetricTracker + MeterMetricTracker
-       (meter 'Optimizely-Performance')
+       (meter 'Reignite.Optimizely')
 [INFO] Registering CMS performance counter decorators
 [INFO] Registered decorators: IContentLoader, IContentRepository, ISynchronizedObjectInstanceCache.
        IEventPublisher is V13-only and was not registered.
@@ -737,7 +780,7 @@ Set `Reignite.Optimizely.Counters.CMS.Initialization` and
 [INFO] Optimizely CMS Performance Counters initialized
 ```
 
-Seventy-five of those counters are this package's and twelve are SqlClient's, which is what the two
+Eighty-four of those counters are this package's and twelve are SqlClient's, which is what the two
 event sources are. The probes are quiet on a healthy start: the cache lock probe logs the one line
 above naming where it found the lock, and the others log only when they cannot start or when a
 sample crosses a threshold.
@@ -769,7 +812,7 @@ subscribe to, which rules out the whole OpenTelemetry auto-instrumentation famil
 Optimizely-specific metrics — those libraries cover ASP.NET Core, `HttpClient` and `SqlClient`, and
 none of them knows what an `IContentLoader` is. This package is on the other side of that line: it
 creates the seam and then publishes it to a meter OpenTelemetry can collect, which is why
-`.AddMeter("Optimizely-Performance")` works where auto-instrumentation cannot.
+`.AddMeter("Reignite.Optimizely")` works where auto-instrumentation cannot.
 
 That leaves four real families of alternative.
 
@@ -887,7 +930,7 @@ customMetrics
 ```kusto
 // Content load cost, split into volume and per-call latency
 customMetrics
-| where name in ("Optimizely.CMS.Content.LoadOperations", "Optimizely.CMS.Content.LoadTimeMs")
+| where name in ("content-load-count", "content-load-ms")
 | summarize avg(value) by name, bin(timestamp, 5m)
 | evaluate pivot(name, avg(avg_value))
 | render timechart
@@ -896,7 +939,7 @@ customMetrics
 ```kusto
 // Cache effectiveness against invalidation - a publish storm shows as both moving at once
 customMetrics
-| where name in ("Optimizely.CMS.Cache.HitRate", "Optimizely.CMS.Cache.InvalidationsPerSecond")
+| where name in ("cache-hit-rate", "cache-invalidations-per-second")
 | summarize avg(value) by name, bin(timestamp, 1m)
 | render timechart
 ```
@@ -908,8 +951,8 @@ customMetrics
 // with the same bug read completely differently in absolute terms
 customMetrics
 | where name in (
-    "Optimizely.CMS.Cache.LocalOnlyInvalidationsPerSecond",
-    "Optimizely.CMS.Cache.SynchronizedInvalidationsPerSecond")
+    "cache-local-only-invalidations-per-second",
+    "cache-synchronized-invalidations-per-second")
 | summarize
     localOnly = avgif(value, name endswith "LocalOnlyInvalidationsPerSecond"),
     synchronized = avgif(value, name endswith "SynchronizedInvalidationsPerSecond")
@@ -923,7 +966,7 @@ customMetrics
 // Restarts, and what they explain. Uptime dropping to zero at the moment a rate counter
 // changes shape means the rate did not change - the process did
 customMetrics
-| where name in ("Optimizely.Runtime.Process.UptimeSeconds", "Optimizely.CMS.Cache.HitRate")
+| where name in ("process-uptime-seconds", "cache-hit-rate")
 | summarize avg(value) by name, bin(timestamp, 1m)
 | render timechart
 ```
@@ -931,7 +974,7 @@ customMetrics
 ```kusto
 // Commerce cart save latency percentiles
 customMetrics
-| where name == "Optimizely.Commerce.Orders.SaveTimeMs"
+| where name == "orders-save-ms"
 | summarize percentiles(value, 50, 95, 99) by bin(timestamp, 15m)
 | render timechart
 ```
@@ -941,9 +984,9 @@ customMetrics
 // actually discarded, max is the worst single cascade in the interval
 customMetrics
 | where name in (
-    "Optimizely.CMS.Cache.RemovalFanOut",
-    "Optimizely.CMS.Cache.RemoteRemovalFanOut",
-    "Optimizely.CMS.Cache.InsertFanOut")
+    "cache-removal-fan-out",
+    "cache-remote-removal-fan-out",
+    "cache-insert-fan-out")
 | summarize removals = sum(valueCount), meanFanOut = avg(value), worst = max(valueMax)
     by name, bin(timestamp, 5m)
 | render timechart
@@ -953,7 +996,7 @@ customMetrics
 // GC pauses. valueMax is the number that matters - an average pause is meaningless when
 // a single 900ms gen 2 is what the user actually felt
 customMetrics
-| where name startswith "Optimizely.Runtime.GC." and name endswith "PauseMs"
+| where name startswith "gc-" and name endswith "PauseMs"
 | summarize max(valueMax) by name, bin(timestamp, 1m)
 | render timechart
 ```
@@ -963,11 +1006,11 @@ customMetrics
 // pool exhaustion -> requests waiting on threads. One bucket, so it reads as a sequence
 customMetrics
 | where name in (
-    "Optimizely.CMS.Cache.RemovalFanOut",
-    "Optimizely.CMS.Cache.LockWaitingWriters",
-    "Optimizely.CMS.Cache.MissRate",
+    "cache-removal-fan-out",
+    "cache-lock-waiting-writers",
+    "cache-miss-rate",
     "number-of-free-connections",
-    "Optimizely.Runtime.ThreadPool.QueueDelayMs")
+    "threadpool-queue-delay-ms")
 | summarize max(valueMax) by name, bin(timestamp, 1m)
 | render timechart
 ```
@@ -976,7 +1019,7 @@ customMetrics
 // Thread pool delay, where the max matters far more than the average: starvation is
 // bursty and a one-minute mean hides it completely
 customMetrics
-| where name == "Optimizely.Runtime.ThreadPool.QueueDelayMs"
+| where name == "threadpool-queue-delay-ms"
 | summarize p50 = percentile(value, 50), p95 = percentile(value, 95), worst = max(valueMax)
     by bin(timestamp, 1m)
 | render timechart
@@ -988,7 +1031,7 @@ customMetrics
 // fault the site is absorbing quietly, a climbing total with a flat error rate is a debug
 // level someone left switched on
 customMetrics
-| where name startswith "Optimizely.Runtime.Logging."
+| where name startswith "logging-"
 | summarize avg(value) by name, bin(timestamp, 1m)
 | render timechart
 ```
@@ -1000,11 +1043,11 @@ customMetrics
 // a decision
 customMetrics
 | where name in (
-    "Optimizely.Runtime.Http.PublicPercent",
-    "Optimizely.Runtime.Http.PrivatePercent",
-    "Optimizely.Runtime.Http.RevalidatePercent",
-    "Optimizely.Runtime.Http.NoStorePercent",
-    "Optimizely.Runtime.Http.NoDirectivePercent")
+    "http-public-percent",
+    "http-private-percent",
+    "http-revalidate-percent",
+    "http-no-store-percent",
+    "http-no-directive-percent")
 | summarize avg(value) by name, bin(timestamp, 5m)
 | render areachart
 ```
@@ -1015,8 +1058,8 @@ customMetrics
 // looking at deliberately rather than waiting for it to present as load
 customMetrics
 | where name in (
-    "Optimizely.Runtime.Http.PublicPercent",
-    "Optimizely.Runtime.Http.FreshnessSeconds")
+    "http-public-percent",
+    "http-freshness-seconds")
 | summarize avg(value) by name, bin(timestamp, 1h)
 | render timechart
 ```
@@ -1026,7 +1069,7 @@ customMetrics
 // means cache headers that buy nothing. The log line names the route; this says how much
 // of the site's traffic it is
 customMetrics
-| where name == "Optimizely.Runtime.Http.SharedCacheConflictPercent"
+| where name == "http-shared-cache-conflict-percent"
 | summarize avg(value), max(valueMax) by bin(timestamp, 5m)
 | render timechart
 ```
@@ -1053,7 +1096,7 @@ spike gets buried under healthy neighbours.
 ```kusto
 // Step 1. Find when, and just as importantly where. Set the threshold from your own
 // baseline; 100ms is a placeholder, not a recommendation
-let counter = "Optimizely.Runtime.ThreadPool.QueueDelayMs";
+let counter = "threadpool-queue-delay-ms";
 let spikeThreshold = 100;
 customMetrics
 | where name == counter
@@ -1066,7 +1109,7 @@ customMetrics
 // Step 2. The requests that instance served inside those windows. A one-minute bucket
 // because that is the counters' own publication interval - a finer bucket does not buy
 // resolution the source data has
-let counter = "Optimizely.Runtime.ThreadPool.QueueDelayMs";
+let counter = "threadpool-queue-delay-ms";
 let spikeThreshold = 100;
 let window = 1m;
 let spikes =
@@ -1102,7 +1145,7 @@ which minute went wrong, and `traces` tells you which operations produced the wr
 let window = 1m;
 let noisy =
     customMetrics
-    | where name == "Optimizely.Runtime.Logging.WritesPerSecond"
+    | where name == "logging-writes-per-second"
     | summarize rate = avg(value) by cloud_RoleInstance, bucket = bin(timestamp, window)
     | where rate > 50;   // from your own baseline
 traces
@@ -1279,7 +1322,7 @@ export is not. Check the connection string, and turn adaptive sampling off while
 counter that is being sampled away is indistinguishable from one that is not being collected.
 
 **Nothing arrives in OpenTelemetry or Azure Monitor.** The meter has to be subscribed to
-explicitly — `.WithMetrics(m => m.AddMeter("Optimizely-Performance"))`. Nothing is auto-wired on
+explicitly — `.WithMetrics(m => m.AddMeter("Reignite.Optimizely"))`. Nothing is auto-wired on
 that path, by design: an exporter's counter budget is the host's business. Check the startup log for
 the line naming the meter; if it says meter publication is switched off, that is
 `Optimizely:Instrumentation:Meter:Enabled`. On V11 there is no meter at all.
@@ -1294,7 +1337,7 @@ type is `InstrumentedContentLoader`.
 
 ### Cache lock counters are missing
 
-The four `Optimizely.CMS.Cache.Lock*` counters read a private static field on Optimizely's
+The four `cache-lock*` counters read a private static field on Optimizely's
 `MemoryObjectInstanceCache`. That field is not part of any public API, so these are expected to
 lapse across some upgrades. When it happens the probe logs one `Information` line at startup
 beginning `Cache lock contention will not be reported`, naming exactly what it could not find, and
@@ -1317,9 +1360,25 @@ The nine `FanOut`/`Evictions*`/`Ttl` counters are measured one layer below the o
 `Could not decorate IMemoryCache`. Hit rate, invalidation rate and the lock counters are unaffected.
 On V11 these counters are absent by design — there is no `IMemoryCache` beneath the object cache.
 
+### Find counters are missing
+
+The `find-*` counters only exist on a site that has Find, and the startup log says which of these
+applied (look for `Optimizely Find` or `IClient` at `Information` or `Warning`):
+
+- **`Optimizely Find is not installed`** — the `EPiServer.Find` assembly could not be loaded. Expected
+  on any site without Find, and on CMS 13, which has no Find line.
+- **`Could not decorate EPiServer.Find.IClient`** — Find is present but nothing registered
+  `IClient`, typically because `AddFind()` was never called. Find itself is unaffected.
+- **`Optimizely Find instrumentation is switched off by configuration`** — `Find:Enabled` is false.
+- **`Could not instrument the Find search builder`** — a search over one document type could not be
+  counted; the query itself runs normally. Said once per type.
+- **Counters exist but a particular query is not in them** — see the list of calls that are not counted
+  under [Find](#find). The one that surprises people is code that builds its own client with
+  `Client.CreateFromConfig()`.
+
 ### Response cacheability counters are missing
 
-`Optimizely.Runtime.Http.ResponsesPerSecond` is published every interval, zero included, so it is
+`http-responses-per-second` is published every interval, zero included, so it is
 the one to look for first. If even that is absent, nothing is measuring.
 
 - **The site is on V11 in classic pipeline mode.** There is no managed response header collection
@@ -1407,7 +1466,11 @@ does not exist:
   responses rather than what a browser ultimately received.
 - **Commerce is `IOrderRepository` only.** Pricing, inventory, promotions and payments are not
   instrumented.
-- **No search counters.** Neither Find (V11/V12) nor Graph (V13).
+- **Find is counted at the client, not the service.** The counters are what this process sent and how
+  long the service took to answer; they say nothing about the index itself, the indexing queue, or
+  queries made by other applications against the same index. Fluent `Update<T>` builders, reads by id
+  and clients built outside the container are not counted — see [Find](#find).
+- **No Graph counters.** Optimizely Graph (V13) is not instrumented.
 - **No infrastructure counters.** Database, blob storage, Dynamic Data Store and Service Bus are
   not instrumented here; the runtime-level equivalents are in the DotNetCounters package.
 

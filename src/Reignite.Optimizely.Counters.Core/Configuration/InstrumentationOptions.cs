@@ -48,6 +48,9 @@ namespace Reignite.Optimizely.Counters.Core.Configuration
         /// <summary>Gets or sets the cache instrumentation options.</summary>
         public CacheOptions Cache { get; set; } = new CacheOptions();
 
+        /// <summary>Gets or sets the Optimizely Find instrumentation options.</summary>
+        public FindInstrumentationOptions Find { get; set; } = new FindInstrumentationOptions();
+
         /// <summary>Gets or sets the log write rate options.</summary>
         public LogWriteRateOptions Logging { get; set; } = new LogWriteRateOptions();
 
@@ -69,6 +72,26 @@ namespace Reignite.Optimizely.Counters.Core.Configuration
         /// attributed to a change in the other.
         /// </remarks>
         public DeploymentOptions Deployment { get; set; } = new DeploymentOptions();
+    }
+
+    /// <summary>
+    /// Options for the Optimizely Find client instrumentation.
+    /// </summary>
+    /// <remarks>
+    /// Named to avoid colliding with Find's own <c>FindOptions</c>, which a site that uses Find has
+    /// in scope.
+    /// </remarks>
+    public class FindInstrumentationOptions
+    {
+        /// <summary>
+        /// Gets or sets whether the Find client is decorated.
+        /// </summary>
+        /// <remarks>
+        /// False leaves <c>IClient</c> exactly as Find registered it - no proxy in the call path at
+        /// all - and loses the nine find-* counters and nothing else. Has no effect on a site
+        /// without Find, which has nothing to decorate and says so in the log.
+        /// </remarks>
+        public bool Enabled { get; set; } = true;
     }
 
     /// <summary>

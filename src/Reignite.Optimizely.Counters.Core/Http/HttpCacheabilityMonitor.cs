@@ -86,7 +86,7 @@ namespace Reignite.Optimizely.Counters.Core.Http
                 logger?.LogInformation(
                     "Outbound response cacheability counters are active. Every response this " +
                     "process sends is classified from its Cache-Control and Expires headers as it " +
-                    "goes out; the nine Optimizely.Runtime.Http counters report the mix once a " +
+                    "goes out; the nine http-* counters report the mix once a " +
                     "minute.");
 
                 return true;

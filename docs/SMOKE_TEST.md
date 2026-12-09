@@ -98,7 +98,7 @@ Six lines matter, in this order:
    one passed.
 2. **Telemetry detection.** Either
    `Registered 83 EventCounters with Application Insights, from 2 event sources`, or the "no
-   telemetry system detected" line with the `dotnet-counters` command in it. Seventy-five of those are
+   telemetry system detected" line with the `dotnet-counters` command in it. Eighty-four of those are
    this package's and twelve are SqlClient's.
 
    On V11 expect two different lines instead: `Registered 8 SQL connection pool performance counters
@@ -146,7 +146,7 @@ Then drive some traffic - load a page, edit and publish content, add something t
 Expected: the counters below appear and move. Counters are polled on an interval, so allow a few
 seconds.
 
-All seventy-five are listed from the moment the EventSource is constructed, whether or not any traffic
+All eighty-four are listed from the moment the EventSource is constructed, whether or not any traffic
 has reached them yet, so a counter sitting at zero means the decorator that owns it has not been
 hit - not that anything is broken. They are created up front deliberately: an EventCounter is polled
 through a group that arms its timer when the collector attaches, and the group does not exist until
@@ -161,6 +161,7 @@ Application Insights used to show nothing at all here.
 | `Optimizely.CMS.Cache.` *(cascade)* | `RemovalFanOut`, `RemoteRemovalFanOut`, `InsertFanOut`, `RemovalDurationMs`, `InsertTtlSeconds`, `EvictionsExpired`, `EvictionsCapacity`, `EvictionsReplaced`, `EvictionsTokenExpired` |
 | `Optimizely.CMS.Cache.` *(lock probe)* | `LockWaitingWriters`, `LockWaitingReaders`, `LockCurrentReaders`, `LockWriteHeldPercent` |
 | `Optimizely.CMS.Events.` | `EventsPerSecond`, `RemoteEventsPerSecond`, `RemoteEventFailuresPerSecond`, `AverageRemoteEventDeliveryTimeMs` *(V13 only)* |
+| `find-` *(Find sites only)* | `query-ms`, `query-count`, `query-failures`, `index-ms`, `index-count`, `index-failures`, `delete-ms`, `delete-count`, `delete-failures` |
 | `Optimizely.Runtime.ThreadPool.` | `QueueDelayMs`, `BusyWorkerThreads`, `BusyIoThreads`, `StarvationSamples` |
 | `Optimizely.Runtime.GC.` | `Gen0PauseMs`, `Gen1PauseMs`, `Gen2PauseMs`, `Gen2BackgroundPauseMs`, `PauseTimePercent`, `IntervalPauseMs`, `PauseDutyCyclePercent` |
 | `Optimizely.Runtime.Contention.` | `ContentionsPerSecond`, `BurstContentions`, `BurstWaitP50Ms`, `BurstWaitP95Ms`, `BurstWaitMaxMs` |
@@ -169,7 +170,7 @@ Application Insights used to show nothing at all here.
 | `Optimizely.Runtime.Process.` | `UptimeSeconds` |
 | `Optimizely.Commerce.Orders.` | `SaveTimeMs`, `SaveOperations`, `LoadTimeMs`, `LoadOperations`, `CreateTimeMs`, `CreateOperations`, `DeleteTimeMs`, `DeleteOperations`, `CartLineItemCount`, `CartTotal`, `CartsLoaded` |
 
-Seventy-five in total. `Optimizely.CMS.Events.*` needs V13; the `Optimizely.Commerce.Orders.*` counters
+Eighty-four in total. `Optimizely.CMS.Events.*` needs V13; the `Optimizely.Commerce.Orders.*` counters
 need the Commerce package.
 
 ### The same counters on the meter (V12 / V13)
@@ -516,6 +517,35 @@ deployed, and when it changed** section of
 **What this stage cannot establish.** That the fingerprint corresponds to a particular release. It
 identifies the bits, not the pipeline that produced them; `ContainerImage` on the manifest event is
 the closest thing to a build name and only exists on a container host.
+
+---
+
+## Stage 10 - Find (V11 / V12, sites that have Optimizely Find)
+
+Needs a real site with Find installed, configured with `AddFind()` and pointed at an index. Nothing
+here can be established without one: the package's tests run the real Find client against a local
+stand-in for the service, which proves the decorator binds and counts, not that your index behaves.
+
+1. **Startup log.** Look for `Registered decorator: EPiServer.Find.IClient`. If you see
+   `Optimizely Find is not installed` or `Could not decorate EPiServer.Find.IClient` instead, stop:
+   the rest of this stage will show nothing, and the log line says why.
+2. **A query moves the query counters.** Run any site search that goes through
+   `SearchClient.Instance` or an injected `IClient`. In `dotnet-counters monitor Reignite.Optimizely`,
+   `find-query-count` and `find-query-ms` appear and move. A search *page* that issues two queries
+   moves the count by two; a multi-search moves it by one.
+3. **Indexing moves the index counters.** Publish a page. If the Find indexing module is installed,
+   `find-index-count` and `find-index-ms` move, and `find-delete-count` when you unpublish or delete.
+4. **Failures.** Point the site at an unreachable Find service URL (or revoke the key) and search.
+   `find-query-failures` rises with the count, `find-query-ms` stops moving, and the search page
+   shows whatever it showed before this package was installed — the exception must reach the caller
+   unchanged.
+5. **Switch it off.** Set `Optimizely:Instrumentation:Find:Enabled` to `false` and restart. No `find-`
+   counter moves, and search behaves identically.
+
+**What this stage cannot establish.** That the counters match the Find service's own dashboard: they
+are counted at the client, so queries from other applications against the same index are not in them.
+Fluent `Update<T>` builders, reads by id and clients built with `Client.CreateFromConfig()` are not
+counted at all.
 
 ---
 
