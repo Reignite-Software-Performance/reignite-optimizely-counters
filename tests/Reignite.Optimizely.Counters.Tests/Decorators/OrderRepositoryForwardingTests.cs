@@ -52,7 +52,7 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
             // OrderType dimension from ever being empty.
             decorator.Save(order: null!);
 
-            var operations = tracker.Metrics.Single(m => m.Name == "Optimizely.Commerce.Orders.SaveOperations");
+            var operations = tracker.Metrics.Single(m => m.Name == "orders-save-count");
             Assert.Equal("OrderGroup", operations.Dimensions["OrderType"]);
             Assert.Equal("True", operations.Dimensions["Success"]);
         }
@@ -66,7 +66,7 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
             decorator.SaveAsPaymentPlan(cart: null!);
 
             var orderTypes = tracker.Metrics
-                .Where(m => m.Name == "Optimizely.Commerce.Orders.SaveOperations")
+                .Where(m => m.Name == "orders-save-count")
                 .Select(m => m.Dimensions["OrderType"])
                 .ToList();
 
@@ -83,7 +83,7 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
             var loaded = decorator.Load<ICart>(Guid.Empty, "Default");
 
             Assert.Empty(loaded);
-            Assert.Equal(0.0, tracker.Metrics.Single(m => m.Name == "Optimizely.Commerce.Orders.CartsLoaded").Value);
+            Assert.Equal(0.0, tracker.Metrics.Single(m => m.Name == "orders-carts-loaded").Value);
         }
 
         [Fact]
@@ -97,7 +97,7 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
 
             Assert.Throws<InnerFailureException>(() => decorator.Save(order: null!));
 
-            var operations = tracker.Metrics.Single(m => m.Name == "Optimizely.Commerce.Orders.SaveOperations");
+            var operations = tracker.Metrics.Single(m => m.Name == "orders-save-count");
             Assert.Equal("False", operations.Dimensions["Success"]);
         }
     }

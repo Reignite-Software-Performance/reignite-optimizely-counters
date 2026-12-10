@@ -55,7 +55,7 @@ namespace Reignite.Optimizely.Counters.Core.Http
                 logger?.LogDebug(
                     ex,
                     "Response cacheability measurement was not registered: this host has no " +
-                    "ASP.NET Core request pipeline. The Optimizely.Runtime.Http counters will stay " +
+                    "ASP.NET Core request pipeline. The http-* counters will stay " +
                     "empty; nothing else is affected.");
 
                 return false;

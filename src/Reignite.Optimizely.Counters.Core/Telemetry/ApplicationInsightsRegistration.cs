@@ -59,12 +59,12 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
         };
 
         /// <summary>
-        /// Registers all Optimizely-Performance EventCounters from our finite list
+        /// Registers all Reignite.Optimizely EventCounters from our finite list
         /// with Application Insights EventCounterCollectionModule.
         /// Equivalent to:
         /// <code>
         /// services.ConfigureTelemetryModule&lt;EventCounterCollectionModule&gt;((module, _) => {
-        ///     module.Counters.Add(new EventCounterCollectionRequest("Optimizely-Performance", "Optimizely.CMS.Content.LoadTimeMs"));
+        ///     module.Counters.Add(new EventCounterCollectionRequest("Reignite.Optimizely", "content-load-ms"));
         ///     // ... for each counter in EventCounterRegistry
         /// });
         /// </code>

@@ -40,8 +40,8 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
 
             decorator.Save(content: null!, SaveAction.Publish, AccessLevel.NoAccess);
 
-            Assert.Contains("Optimizely.CMS.Content.PublishTimeMs", tracker.Names);
-            Assert.DoesNotContain("Optimizely.CMS.Content.SaveTimeMs", tracker.Names);
+            Assert.Contains("content-publish-ms", tracker.Names);
+            Assert.DoesNotContain("content-save-ms", tracker.Names);
         }
 
         [Fact]
@@ -53,8 +53,8 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
             // equality instead of masking would silently misfile these as plain saves.
             decorator.Save(content: null!, SaveAction.Publish | SaveAction.ForceCurrentVersion, AccessLevel.NoAccess);
 
-            Assert.Contains("Optimizely.CMS.Content.PublishTimeMs", tracker.Names);
-            Assert.DoesNotContain("Optimizely.CMS.Content.SaveTimeMs", tracker.Names);
+            Assert.Contains("content-publish-ms", tracker.Names);
+            Assert.DoesNotContain("content-save-ms", tracker.Names);
         }
 
         [Fact]
@@ -64,8 +64,8 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
 
             decorator.Save(content: null!, SaveAction.CheckIn, AccessLevel.NoAccess);
 
-            Assert.Contains("Optimizely.CMS.Content.SaveTimeMs", tracker.Names);
-            Assert.DoesNotContain("Optimizely.CMS.Content.PublishTimeMs", tracker.Names);
+            Assert.Contains("content-save-ms", tracker.Names);
+            Assert.DoesNotContain("content-publish-ms", tracker.Names);
         }
 
         [Fact]
@@ -80,7 +80,7 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
             Assert.Throws<InnerFailureException>(() =>
                 decorator.Save(content: null!, SaveAction.Save, AccessLevel.NoAccess));
 
-            var operations = tracker.Metrics.Single(m => m.Name == "Optimizely.CMS.Content.SaveOperations");
+            var operations = tracker.Metrics.Single(m => m.Name == "content-save-count");
             Assert.Equal("False", operations.Dimensions["Success"]);
         }
     }

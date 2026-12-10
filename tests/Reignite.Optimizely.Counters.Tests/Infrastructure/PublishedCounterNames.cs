@@ -9,7 +9,7 @@ using Reignite.Optimizely.Counters.Core.Telemetry;
 namespace Reignite.Optimizely.Counters.Tests.Infrastructure
 {
     /// <summary>
-    /// What the Optimizely-Performance EventSource actually delivered to a subscriber, read from the
+    /// What the Reignite.Optimizely EventSource actually delivered to a subscriber, read from the
     /// far side of the EventSource boundary.
     /// <para>
     /// This is the layer Application Insights and DataDog see, and it is where names can silently

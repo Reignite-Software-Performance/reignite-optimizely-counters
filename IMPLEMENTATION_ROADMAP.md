@@ -1,5 +1,10 @@
 # Implementation Roadmap
 
+> **Note (2026-12-03):** the counter names below predate the rename to the .NET
+> convention (dotted EventSource, kebab-case counters). The live set is
+> `src/Reignite.Optimizely.Counters.Core/Telemetry/CounterNames.cs`, which is the
+> single source of truth; treat these lines as history, not a contract.
+
 ## Current Status: Foundation Complete ✅
 
 The core infrastructure is in place and ready for counter implementations.
@@ -186,14 +191,21 @@ These are the highest priority counters providing immediate operational value.
 
 ### CMS Search - Find (V11/V12) (6 counters)
 
+Implemented by `InstrumentedFindClient`, under the names the counter naming convention gives them
+(the `Optimizely.CMS.Search.*` names below are the original plan and were never published):
+
 ```
-⬜ Optimizely.CMS.Search.QueriesPerSecond
-⬜ Optimizely.CMS.Search.AverageQueryTimeMs
-⬜ Optimizely.CMS.Search.IndexingOperationsPerSecond
-⬜ Optimizely.CMS.Search.IndexingQueueDepth
-⬜ Optimizely.CMS.Search.QueryErrorsPerSecond
-⬜ Optimizely.CMS.Search.IndexingErrorsPerSecond
+✅ Optimizely.CMS.Search.QueriesPerSecond          -> find-query-count
+✅ Optimizely.CMS.Search.AverageQueryTimeMs        -> find-query-ms
+✅ Optimizely.CMS.Search.IndexingOperationsPerSecond -> find-index-count (+ find-delete-count)
+⬜ Optimizely.CMS.Search.IndexingQueueDepth        -> not measurable: the queue is in the Find service, not the client
+✅ Optimizely.CMS.Search.QueryErrorsPerSecond      -> find-query-failures
+✅ Optimizely.CMS.Search.IndexingErrorsPerSecond   -> find-index-failures (+ find-delete-failures)
 ```
+
+Also published: `find-index-ms`, `find-delete-ms`, `find-delete-failures`. No compile-time reference
+to Find: the interface is decorated through `DispatchProxy` so Find is never forced onto a site that
+does not use it, and the `#if CMS11 || CMS12` gating this section originally called for is not needed.
 
 **Conditional Compilation:**
 ```csharp

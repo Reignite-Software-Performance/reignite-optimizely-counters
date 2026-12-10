@@ -106,6 +106,14 @@
         }
       },
 
+      "Find": {
+        "_comment_Enabled": [
+          "False leaves the Optimizely Find IClient exactly as Find registered it - no decorator in",
+          "the call path - and loses the nine find-* counters. Has no effect on a site without Find."
+        ],
+        "Enabled": true
+      },
+
       "Logging": {
         "_comment": [
           "The log write rate counters. Not under Probes, because this is not a probe: a probe",
