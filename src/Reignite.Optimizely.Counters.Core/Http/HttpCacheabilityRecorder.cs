@@ -261,7 +261,7 @@ namespace Reignite.Optimizely.Counters.Core.Http
                         ex,
                         "Response cacheability instrumentation failed {Failures} times in a row and " +
                         "has been disabled for the lifetime of this process. Responses are " +
-                        "unaffected; only the Optimizely.Runtime.Http counters stop. Restart the " +
+                        "unaffected; only the http-* counters stop. Restart the " +
                         "application to re-enable it.",
                         failures);
                 }

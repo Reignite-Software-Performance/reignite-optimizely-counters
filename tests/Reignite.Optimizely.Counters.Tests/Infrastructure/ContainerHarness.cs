@@ -90,6 +90,10 @@ namespace Reignite.Optimizely.Counters.Tests.Infrastructure
 #endif
         }
 
+        /// <summary>Registers an extra service, as a site's own startup would.</summary>
+        public void RegisterSingleton<TService>(TService instance)
+            where TService : class => Register(instance);
+
         private void Register<TService>(TService instance)
             where TService : class
         {

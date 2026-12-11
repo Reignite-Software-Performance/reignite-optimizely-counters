@@ -36,7 +36,7 @@ OpenTelemetry underneath, keeps most of `TelemetryClient`, and explicitly does n
 2.x packages. `EventCounterCollector` is one of them, and it is the single type
 `ApplicationInsightsRegistration` reflects for — `Microsoft.AI.EventCounterCollector`. The moment a
 site moves to 3.x, or to `UseAzureMonitor()`, that lookup returns null, registration logs its
-warning, and all seventy-five counters are published to nobody. The V11 `PerformanceCollectorModule`
+warning, and all eighty-four counters are published to nobody. The V11 `PerformanceCollectorModule`
 path used for the SQL pool counters dies the same way, one major later.
 
 There is no drop-in replacement to reflect for instead. The Azure Monitor OpenTelemetry Distro has
@@ -355,6 +355,10 @@ that degrades nonlinearly, pricing because it is the most frequent, payments bec
 where the latency belongs to somebody else and you need evidence to say so.
 
 ### Search on V11 and V12
+
+> **Done for Find.** `InstrumentedFindClient` decorates `EPiServer.Find.IClient` — query, index and
+> delete counts, durations and failures — without referencing Find. Graph (V13) is still open. What
+> follows is the original analysis, kept for the reasoning.
 
 `EPiServer.Find.IClient` exists and Find remains supported on 12. It is dropped in 13, which makes
 this a diminishing asset — but V11 and V12 sites will outnumber V13 sites for years, and Find query

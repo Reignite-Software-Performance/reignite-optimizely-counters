@@ -1,0 +1,13 @@
+id: find-counters
+project: reignite-optimizely-counters
+title: Optimizely Find queries, indexing and deletes are counted by the DXP counters package
+description: 'Branch feat/find-counters (head 11489498, two commits). feat(find): count Optimizely Find queries, indexing and deletes; feat(telemetry): adopt the .NET counter naming convention (3a97629). Operator decision 2026-12-09: land it. Scope limits for release wording: CMS 11 and 12 only; no queue depth, reads or all-Find usage. Release (package version, partner-page wording) is a separate step.'
+prompt: 'Already implemented on feat/find-counters. Record only: land through the merge queue; do not change behaviour.'
+dependsOn: []
+goalId: portable-performance-incident-protocol
+created: '2026-12-09T19:01:48.175Z'
+action: code
+implementation:
+  state: landed
+  provedBy: commit:114894983a5077fff598ed40de7519fb3bb17c39
+  at: '2026-12-08T21:48:10-05:00'

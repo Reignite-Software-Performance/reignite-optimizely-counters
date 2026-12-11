@@ -46,9 +46,47 @@ namespace Reignite.Optimizely.Counters.Tests.Infrastructure
             DriveContentRepository(tracker);
             DriveCache(tracker);
             DriveOrderRepository(tracker);
+            DriveFindClient(tracker);
 #if CMS13
             DriveEventPublisher(tracker);
 #endif
+        }
+
+        /// <remarks>
+        /// Driven twice: once over a client that succeeds, for the duration and count counters, and
+        /// once over a client that throws, for the failure counters. A sweep that only succeeded
+        /// would leave all three failure counters registered and never emitted.
+        /// </remarks>
+        private static void DriveFindClient(IMetricTracker tracker)
+        {
+            var (working, _) = RecordingProxy.Create<EPiServer.Find.IClient>();
+            var healthy = (EPiServer.Find.IClient)InstrumentedFindClient.Create(
+                typeof(EPiServer.Find.IClient), working, tracker, NullLogger.Instance);
+
+            healthy.Search<FindDoc>(new EPiServer.Find.Api.SearchRequestBody(), null!);
+            healthy.Index(new FindDoc());
+            healthy.Delete<FindDoc>(1);
+
+            var broken = (EPiServer.Find.IClient)InstrumentedFindClient.Create(
+                typeof(EPiServer.Find.IClient), ThrowingProxy.Create<EPiServer.Find.IClient>(), tracker,
+                NullLogger.Instance);
+
+            Swallow(() => broken.Search<FindDoc>(new EPiServer.Find.Api.SearchRequestBody(), null!));
+            Swallow(() => broken.Index(new FindDoc()));
+            Swallow(() => broken.Delete<FindDoc>(1));
+        }
+
+        /// <summary>The broken client is meant to throw; the sweep only wants what it counted.</summary>
+        private static void Swallow(Action call)
+        {
+            try
+            {
+                call();
+            }
+            catch (InnerFailureException)
+            {
+                // Expected, and the whole point of driving it: the decorator has counted it.
+            }
         }
 
         private static void DriveContentRepository(IMetricTracker tracker)

@@ -22,7 +22,7 @@ We just need to **register our EventCounters** with Application Insights so it k
 
 Our decorators track metrics via `IMetricTracker` → `EventCounterMetricTracker` → `OptimizelyPerformanceEventSource`.
 
-This publishes EventCounters to the `"Optimizely-Performance"` EventSource.
+This publishes EventCounters to the `"Reignite.Optimizely"` EventSource.
 
 ### 2. Application Insights Collects Them (Now Implemented)
 
@@ -41,18 +41,18 @@ builder.Services.ConfigureTelemetryModule<EventCounterCollectionModule>(
         // Register ALL our counters
         module.Counters.Add(
             new EventCounterCollectionRequest(
-                "Optimizely-Performance",
-                "Optimizely.CMS.Content.LoadTimeMs"));
+                "Reignite.Optimizely",
+                "content-load-ms"));
 
         module.Counters.Add(
             new EventCounterCollectionRequest(
-                "Optimizely-Performance",
-                "Optimizely.CMS.Content.SaveTimeMs"));
+                "Reignite.Optimizely",
+                "content-save-ms"));
 
         module.Counters.Add(
             new EventCounterCollectionRequest(
-                "Optimizely-Performance",
-                "Optimizely.Commerce.Orders.SaveTimeMs"));
+                "Reignite.Optimizely",
+                "orders-save-ms"));
 
         // ... etc for all counters in EventCounterRegistry
     });
@@ -61,7 +61,7 @@ builder.Services.ConfigureTelemetryModule<EventCounterCollectionModule>(
 ### 3. Application Insights Collects and Sends to Azure
 
 Application Insights' existing `EventCounterCollectionModule` automatically:
-- Listens to `"Optimizely-Performance"` EventSource
+- Listens to `"Reignite.Optimizely"` EventSource
 - Collects all registered counters
 - Sends to Application Insights backend
 - Shows up in Azure Portal under Custom Metrics
@@ -75,7 +75,7 @@ Optimizely App
     ↓
 InstrumentedContentLoader.Get()
     ↓
-_metricTracker.TrackMetric("Optimizely.CMS.Content.LoadTimeMs", 15.3)
+_metricTracker.TrackMetric("content-load-ms", 15.3)
     ↓
 EventCounterMetricTracker
     ↓
@@ -88,7 +88,7 @@ EventCounter.WriteMetric(15.3)
 Application Insights EventCounterCollectionModule (EventListener)
     ← Registered via ConfigureTelemetryModule
     ↓
-Collects "Optimizely.CMS.Content.LoadTimeMs" = 15.3
+Collects "content-load-ms" = 15.3
     ↓
 Sends to Application Insights
     ↓
@@ -106,13 +106,13 @@ Azure Portal → Custom Metrics
 ```csharp
 public static class EventCounterRegistry
 {
-    public const string EventSourceName = "Optimizely-Performance";
+    public const string EventSourceName = "Reignite.Optimizely";
 
     public static IEnumerable<string> GetAllCounterNames()
     {
-        yield return "Optimizely.CMS.Content.LoadTimeMs";
-        yield return "Optimizely.CMS.Content.SaveTimeMs";
-        yield return "Optimizely.Commerce.Orders.SaveTimeMs";
+        yield return "content-load-ms";
+        yield return "content-save-ms";
+        yield return "orders-save-ms";
         // ... etc
     }
 }
@@ -127,7 +127,7 @@ public static void RegisterEventCounters(IServiceCollection services, ILogger? l
 {
     // Uses reflection to call:
     // services.ConfigureTelemetryModule<EventCounterCollectionModule>((module, _) => {
-    //     module.Counters.Add(new EventCounterCollectionRequest("Optimizely-Performance", "..."));
+    //     module.Counters.Add(new EventCounterCollectionRequest("Reignite.Optimizely", "..."));
     // });
 }
 ```
@@ -184,7 +184,7 @@ builder.Services.ConfigureTelemetryModule<EventCounterCollectionModule>(
     });
 ```
 
-**Our package** does this for `"Optimizely-Performance"` counters.
+**Our package** does this for `"Reignite.Optimizely"` counters.
 
 **Ideally**, both packages should register their counters with Application Insights the same way.
 
@@ -212,9 +212,9 @@ dotnet add package Reignite.Optimizely.Counters.CMS
 Navigate to: **Application Insights → Metrics → Custom Metrics**
 
 You'll see:
-- `Optimizely.CMS.Content.LoadTimeMs`
-- `Optimizely.CMS.Content.SaveTimeMs`
-- `Optimizely.Commerce.Orders.SaveTimeMs`
+- `content-load-ms`
+- `content-save-ms`
+- `orders-save-ms`
 - etc.
 
 ### Kusto Query

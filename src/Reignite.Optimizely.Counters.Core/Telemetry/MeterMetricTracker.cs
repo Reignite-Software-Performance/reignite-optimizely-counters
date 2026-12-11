@@ -19,7 +19,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
     /// <c>Microsoft.AI.EventCounterCollector</c>; the moment a site moves to SDK 3.x or to
     /// <c>UseAzureMonitor()</c> that lookup finds nothing and every counter in this package is
     /// published to an audience of nobody. A meter is what those hosts collect instead, and one
-    /// line - <c>.WithMetrics(m =&gt; m.AddMeter("Optimizely-Performance"))</c> - subscribes them
+    /// line - <c>.WithMetrics(m =&gt; m.AddMeter("Reignite.Optimizely"))</c> - subscribes them
     /// to all of it.
     /// </para>
     /// <para>

@@ -68,10 +68,10 @@ namespace Reignite.Optimizely.Counters.Tests.Diagnostics
 
 #if NET6_0_OR_GREATER
         [Theory]
-        [InlineData(0, false, "Optimizely.Runtime.GC.Gen0PauseMs")]
-        [InlineData(1, false, "Optimizely.Runtime.GC.Gen1PauseMs")]
-        [InlineData(2, false, "Optimizely.Runtime.GC.Gen2PauseMs")]
-        [InlineData(2, true, "Optimizely.Runtime.GC.Gen2BackgroundPauseMs")]
+        [InlineData(0, false, "gc-gen0-pause-ms")]
+        [InlineData(1, false, "gc-gen1-pause-ms")]
+        [InlineData(2, false, "gc-gen2-pause-ms")]
+        [InlineData(2, true, "gc-gen2-background-pause-ms")]
         public void Each_generation_reports_to_its_own_counter(int generation, bool concurrent, string expected)
         {
             // Background gen 2 is here rather than in the sweep because whether a collection runs
