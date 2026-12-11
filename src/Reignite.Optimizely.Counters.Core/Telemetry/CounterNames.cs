@@ -34,11 +34,22 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
     public static class CounterNames
     {
         /// <summary>
-        /// EventSource name for all Optimizely custom counters. Also the name baked into
-        /// <see cref="OptimizelyPerformanceEventSource"/>'s attribute, which is why this is a
-        /// <c>const</c> rather than a computed value.
+        /// EventSource name for every counter this library publishes, and the identity a
+        /// consumer filters on (<c>dotnet-counters -p Reignite.Optimizely</c>,
+        /// <c>EventCounterCollectionRequest</c>, <c>AddMeter</c>).
         /// </summary>
-        public const string EventSourceName = "Optimizely-Performance";
+        /// <remarks>
+        /// Follows the .NET built-in convention: the source is a dotted namespace-like name that
+        /// carries the vendor (<c>System.Runtime</c>, <c>Microsoft.AspNetCore.Http.Connections</c>)
+        /// and each counter is lowercase kebab-case with a unit suffix
+        /// (<c>content-load-ms</c>, <c>threadpool-queue-delay-ms</c>). The brand lives HERE and is
+        /// not repeated on 57 counter names; the source is the filter dimension every consumer
+        /// actually uses.<para>
+        /// Baked into <see cref="OptimizelyPerformanceEventSource"/>'s attribute, which is why this is a
+        /// <c>const</c> rather than a computed value.
+        /// </para>
+        /// </remarks>
+        public const string EventSourceName = "Reignite.Optimizely";
 
         /// <summary>
         /// Meter name for the same counters, published in parallel with the EventSource on .NET 6
@@ -57,40 +68,40 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
         /// <summary>Content read and write operations, from the CMS content decorators.</summary>
         public static class CmsContent
         {
-            private const string Prefix = "Optimizely.CMS.Content.";
+            private const string Prefix = "content-";
 
             /// <summary>Content loads, from <c>InstrumentedContentLoader</c>.</summary>
-            public static readonly CounterPair Load = Pair("Load");
+            public static readonly CounterPair Load = Pair("load");
 
             /// <summary>Content saves that do not publish.</summary>
-            public static readonly CounterPair Save = Pair("Save");
+            public static readonly CounterPair Save = Pair("save");
 
             /// <summary>Content saves that carry the Publish action, plus the V13 Publish members.</summary>
-            public static readonly CounterPair Publish = Pair("Publish");
+            public static readonly CounterPair Publish = Pair("publish");
 
             /// <summary>Deletes, including moves to the wastebasket.</summary>
-            public static readonly CounterPair Delete = Pair("Delete");
+            public static readonly CounterPair Delete = Pair("delete");
 
             /// <summary>Moves and copies.</summary>
-            public static readonly CounterPair Move = Pair("Move");
+            public static readonly CounterPair Move = Pair("move");
 
             /// <summary>Items returned by a batch load, when the count is available for free.</summary>
-            public const string ItemsLoaded = Prefix + "ItemsLoaded";
+            public const string ItemsLoaded = Prefix + "items-loaded";
 
             private static CounterPair Pair(string operation) =>
-                new CounterPair(Prefix + operation + "TimeMs", Prefix + operation + "Operations");
+                new CounterPair(Prefix + operation + "-ms", Prefix + operation + "-count");
         }
 
         /// <summary>Cache effectiveness, from the synchronized cache decorator.</summary>
         public static class CmsCache
         {
-            private const string Prefix = "Optimizely.CMS.Cache.";
+            private const string Prefix = "cache-";
 
             /// <summary>Percentage of reads served from cache over the reporting window.</summary>
-            public const string HitRate = Prefix + "HitRate";
+            public const string HitRate = Prefix + "hit-rate";
 
             /// <summary>Percentage of reads that missed over the reporting window.</summary>
-            public const string MissRate = Prefix + "MissRate";
+            public const string MissRate = Prefix + "miss-rate";
 
             /// <summary>Invalidations per second over the reporting window, by every route.</summary>
             /// <remarks>
@@ -99,7 +110,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// those three on V11 and V12: the obsolete <c>Clear()</c> is a bulk invalidation with
             /// no route of its own and is counted here only.
             /// </remarks>
-            public const string InvalidationsPerSecond = Prefix + "InvalidationsPerSecond";
+            public const string InvalidationsPerSecond = Prefix + "invalidations-per-second";
 
             /// <summary>
             /// Invalidations per second that were broadcast to the rest of the cluster.
@@ -111,7 +122,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// heard about.
             /// </remarks>
             public const string SynchronizedInvalidationsPerSecond =
-                Prefix + "SynchronizedInvalidationsPerSecond";
+                Prefix + "synchronized-invalidations-per-second";
 
             /// <summary>
             /// Invalidations per second that were deliberately not broadcast.
@@ -131,7 +142,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// </para>
             /// </remarks>
             public const string LocalOnlyInvalidationsPerSecond =
-                Prefix + "LocalOnlyInvalidationsPerSecond";
+                Prefix + "local-only-invalidations-per-second";
 
             /// <summary>
             /// Invalidations per second arriving from another node in the cluster.
@@ -143,10 +154,10 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// to count cascaded entries at.
             /// </remarks>
             public const string RemoteInvalidationsPerSecond =
-                Prefix + "RemoteInvalidationsPerSecond";
+                Prefix + "remote-invalidations-per-second";
 
             /// <summary>Total reads over the reporting window.</summary>
-            public const string Operations = Prefix + "Operations";
+            public const string Operations = Prefix + "operations";
 
             /// <summary>
             /// Threads waiting to take Optimizely's cache lock for writing.
@@ -157,13 +168,13 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// is the whole site waiting on cache invalidation. Hit rate cannot show this: every
             /// one of those threads is about to record a hit, once it is let through.
             /// </remarks>
-            public const string LockWaitingWriters = Prefix + "LockWaitingWriters";
+            public const string LockWaitingWriters = Prefix + "lock-waiting-writers";
 
             /// <summary>Threads stalled by an invalidation already in progress.</summary>
-            public const string LockWaitingReaders = Prefix + "LockWaitingReaders";
+            public const string LockWaitingReaders = Prefix + "lock-waiting-readers";
 
             /// <summary>Threads currently reading under the cache lock.</summary>
-            public const string LockCurrentReaders = Prefix + "LockCurrentReaders";
+            public const string LockCurrentReaders = Prefix + "lock-current-readers";
 
             /// <summary>
             /// Percentage of samples in which the cache was closed to readers.
@@ -172,7 +183,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// A duty cycle rather than an event count, which is what makes it comparable across
             /// sites of different sizes.
             /// </remarks>
-            public const string LockWriteHeldPercent = Prefix + "LockWriteHeldPercent";
+            public const string LockWriteHeldPercent = Prefix + "lock-write-held-percent";
 
             /// <summary>
             /// Entries actually discarded by one removal requested on this node.
@@ -184,7 +195,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// counter's own aggregates: count is removals asked for, mean is the amplification,
             /// max is the worst single cascade in the interval.
             /// </remarks>
-            public const string RemovalFanOut = Prefix + "RemovalFanOut";
+            public const string RemovalFanOut = Prefix + "removal-fan-out";
 
             /// <summary>
             /// Entries discarded by an invalidation broadcast from another node.
@@ -194,7 +205,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// cascade counted here was caused by a different server in the cluster, so nothing this
             /// instance did explains it and profiling this instance will not find it.
             /// </remarks>
-            public const string RemoteRemovalFanOut = Prefix + "RemoteRemovalFanOut";
+            public const string RemoteRemovalFanOut = Prefix + "remote-removal-fan-out";
 
             /// <summary>
             /// Entries discarded by an insert that displaced something other than itself.
@@ -205,7 +216,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// it. Counted separately because it is the least obvious way a site evicts its own
             /// cache, and it does not look like an invalidation from anywhere else.
             /// </remarks>
-            public const string InsertFanOut = Prefix + "InsertFanOut";
+            public const string InsertFanOut = Prefix + "insert-fan-out";
 
             /// <summary>
             /// Milliseconds a removal spent holding the cache's write lock.
@@ -214,7 +225,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// Worth watching on its own: the lock is process-wide and writers exclude readers, so
             /// this is time during which no thread could read the cache at all.
             /// </remarks>
-            public const string RemovalDurationMs = Prefix + "RemovalDurationMs";
+            public const string RemovalDurationMs = Prefix + "removal-duration-ms";
 
             /// <summary>
             /// Lifetime, in seconds, requested for an entry as it was inserted.
@@ -224,10 +235,10 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// describes intent. A low mean is how the implementations churning the cache faster
             /// than it can pay for itself are found.
             /// </remarks>
-            public const string InsertTtlSeconds = Prefix + "InsertTtlSeconds";
+            public const string InsertTtlSeconds = Prefix + "insert-ttl-seconds";
 
             /// <summary>Entries evicted because their requested lifetime ran out.</summary>
-            public const string EvictionsExpired = Prefix + "EvictionsExpired";
+            public const string EvictionsExpired = Prefix + "evictions-expired";
 
             /// <summary>
             /// Entries evicted to relieve memory pressure.
@@ -237,31 +248,75 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// dropped this way take their dependents with them, so the miss storm that follows is
             /// larger than the number counted here.
             /// </remarks>
-            public const string EvictionsCapacity = Prefix + "EvictionsCapacity";
+            public const string EvictionsCapacity = Prefix + "evictions-capacity";
 
             /// <summary>Entries evicted because the same key was written again.</summary>
-            public const string EvictionsReplaced = Prefix + "EvictionsReplaced";
+            public const string EvictionsReplaced = Prefix + "evictions-replaced";
 
             /// <summary>Entries evicted because a change token they depended on fired.</summary>
-            public const string EvictionsTokenExpired = Prefix + "EvictionsTokenExpired";
+            public const string EvictionsTokenExpired = Prefix + "evictions-token-expired";
         }
 
         /// <summary>Event publishing, from the V13 event publisher decorator.</summary>
         public static class CmsEvents
         {
-            private const string Prefix = "Optimizely.CMS.Events.";
+            private const string Prefix = "events-";
 
             /// <summary>All events published per second.</summary>
-            public const string EventsPerSecond = Prefix + "EventsPerSecond";
+            public const string EventsPerSecond = Prefix + "events-per-second";
 
             /// <summary>Broadcast events published per second.</summary>
-            public const string RemoteEventsPerSecond = Prefix + "RemoteEventsPerSecond";
+            public const string RemoteEventsPerSecond = Prefix + "remote-events-per-second";
 
             /// <summary>Broadcast events that threw, per second.</summary>
-            public const string RemoteEventFailuresPerSecond = Prefix + "RemoteEventFailuresPerSecond";
+            public const string RemoteEventFailuresPerSecond = Prefix + "remote-event-failures-per-second";
 
             /// <summary>Mean time to publish a broadcast event that succeeded.</summary>
-            public const string AverageRemoteEventDeliveryTimeMs = Prefix + "AverageRemoteEventDeliveryTimeMs";
+            public const string AverageRemoteEventDeliveryTimeMs = Prefix + "average-remote-event-delivery-ms";
+        }
+
+        /// <summary>
+        /// Optimizely Find calls, from the Find client decorator. V11 and V12 sites that have Find
+        /// installed; absent rather than zero everywhere else.
+        /// </summary>
+        /// <remarks>
+        /// Three operation groups, each a duration, a count and a failure counter:
+        /// <list type="bullet">
+        /// <item><description><b>query</b>: <c>Search</c>, <c>SearchForType</c> and <c>MultiSearch</c>. One
+        /// count per round trip to the Find service, so a multi-search of five queries is one.</description></item>
+        /// <item><description><b>index</b>: <c>Index</c> and the explicit <c>Update</c> overloads, which
+        /// are the calls that write a document.</description></item>
+        /// <item><description><b>delete</b>: <c>Delete</c> and <c>DeleteByQuery</c>.</description></item>
+        /// </list>
+        /// The duration counters record successful calls only. A call that failed has no
+        /// meaningful latency - it is usually a timeout, which would drag every average toward the
+        /// timeout setting - and its occurrence is what the failure counters are for. The count
+        /// counters include every attempt, failed or not.
+        /// </remarks>
+        public static class CmsFind
+        {
+            private const string Prefix = "find-";
+
+            /// <summary>Queries sent to Find, from <c>InstrumentedFindClient</c>.</summary>
+            public static readonly CounterPair Query = Pair("query");
+
+            /// <summary>Documents written to Find by <c>Index</c> and <c>Update</c>.</summary>
+            public static readonly CounterPair Index = Pair("index");
+
+            /// <summary>Documents removed from Find by <c>Delete</c> and <c>DeleteByQuery</c>.</summary>
+            public static readonly CounterPair Delete = Pair("delete");
+
+            /// <summary>Queries that threw, per reporting window. Cancellation is not a failure.</summary>
+            public const string QueryFailures = Prefix + "query-failures";
+
+            /// <summary>Index and update calls that threw, per reporting window.</summary>
+            public const string IndexFailures = Prefix + "index-failures";
+
+            /// <summary>Delete calls that threw, per reporting window.</summary>
+            public const string DeleteFailures = Prefix + "delete-failures";
+
+            private static CounterPair Pair(string operation) =>
+                new CounterPair(Prefix + operation + "-ms", Prefix + operation + "-count");
         }
 
         /// <summary>
@@ -280,7 +335,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// <summary>Thread pool scheduling delay, from the thread pool probe.</summary>
             public static class ThreadPool
             {
-                private const string Prefix = "Optimizely.Runtime.ThreadPool.";
+                private const string Prefix = "threadpool-";
 
                 /// <summary>
                 /// Milliseconds between queueing a work item and the pool starting it.
@@ -292,16 +347,16 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// harmless if the pool drains it instantly and fatal if it is injecting one
                 /// thread per second.
                 /// </remarks>
-                public const string QueueDelayMs = Prefix + "QueueDelayMs";
+                public const string QueueDelayMs = Prefix + "queue-delay-ms";
 
                 /// <summary>Worker threads in use.</summary>
-                public const string BusyWorkerThreads = Prefix + "BusyWorkerThreads";
+                public const string BusyWorkerThreads = Prefix + "busy-worker-threads";
 
                 /// <summary>Completion port threads in use.</summary>
-                public const string BusyIoThreads = Prefix + "BusyIoThreads";
+                public const string BusyIoThreads = Prefix + "busy-io-threads";
 
                 /// <summary>Samples that never started within the probe's timeout.</summary>
-                public const string StarvationSamples = Prefix + "StarvationSamples";
+                public const string StarvationSamples = Prefix + "starvation-samples";
             }
 
             /// <summary>Garbage collection pauses, from the GC pause probe.</summary>
@@ -312,13 +367,13 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// </remarks>
             public static class GarbageCollection
             {
-                private const string Prefix = "Optimizely.Runtime.GC.";
+                private const string Prefix = "gc-";
 
                 /// <summary>Pause duration of a generation 0 collection.</summary>
-                public const string Gen0PauseMs = Prefix + "Gen0PauseMs";
+                public const string Gen0PauseMs = Prefix + "gen0-pause-ms";
 
                 /// <summary>Pause duration of a generation 1 collection.</summary>
-                public const string Gen1PauseMs = Prefix + "Gen1PauseMs";
+                public const string Gen1PauseMs = Prefix + "gen1-pause-ms";
 
                 /// <summary>
                 /// Pause duration of a blocking generation 2 collection.
@@ -328,7 +383,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// stopped for this long, so requests in flight take at least this much longer for
                 /// reasons that appear nowhere in their own telemetry.
                 /// </remarks>
-                public const string Gen2PauseMs = Prefix + "Gen2PauseMs";
+                public const string Gen2PauseMs = Prefix + "gen2-pause-ms";
 
                 /// <summary>
                 /// Pause duration at an edge of a background generation 2 collection.
@@ -338,10 +393,10 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// only suspended at the start and end of the concurrent phase. Charted together
                 /// with a blocking gen 2, an ordinary background collection looks like a stall.
                 /// </remarks>
-                public const string Gen2BackgroundPauseMs = Prefix + "Gen2BackgroundPauseMs";
+                public const string Gen2BackgroundPauseMs = Prefix + "gen2-background-pause-ms";
 
                 /// <summary>Share of time spent paused, as the runtime last computed it.</summary>
-                public const string PauseTimePercent = Prefix + "PauseTimePercent";
+                public const string PauseTimePercent = Prefix + "pause-time-percent";
 
                 /// <summary>
                 /// Total milliseconds paused during the sampling interval.
@@ -351,16 +406,16 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// only available on .NET 8 and later. This is the number to alert on; the
                 /// per-generation durations are for reading the shape.
                 /// </remarks>
-                public const string IntervalPauseMs = Prefix + "IntervalPauseMs";
+                public const string IntervalPauseMs = Prefix + "interval-pause-ms";
 
                 /// <summary>Percentage of wall clock time in the interval spent paused.</summary>
-                public const string PauseDutyCyclePercent = Prefix + "PauseDutyCyclePercent";
+                public const string PauseDutyCyclePercent = Prefix + "pause-duty-cycle-percent";
             }
 
             /// <summary>Monitor lock contention, from the contention probe.</summary>
             public static class Contention
             {
-                private const string Prefix = "Optimizely.Runtime.Contention.";
+                private const string Prefix = "contention-";
 
                 /// <summary>
                 /// Monitor contentions per second.
@@ -369,19 +424,19 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// The always-on half of the probe, and free: a delta of a counter the runtime
                 /// already maintains. It is also what triggers a capture burst.
                 /// </remarks>
-                public const string ContentionsPerSecond = Prefix + "ContentionsPerSecond";
+                public const string ContentionsPerSecond = Prefix + "contentions-per-second";
 
                 /// <summary>Contentions observed during a capture burst.</summary>
-                public const string BurstContentions = Prefix + "BurstContentions";
+                public const string BurstContentions = Prefix + "burst-contentions";
 
                 /// <summary>Median wait during a capture burst.</summary>
-                public const string BurstWaitP50Ms = Prefix + "BurstWaitP50Ms";
+                public const string BurstWaitP50Ms = Prefix + "burst-wait-p50-ms";
 
                 /// <summary>95th percentile wait during a capture burst.</summary>
-                public const string BurstWaitP95Ms = Prefix + "BurstWaitP95Ms";
+                public const string BurstWaitP95Ms = Prefix + "burst-wait-p95-ms";
 
                 /// <summary>Longest wait during a capture burst.</summary>
-                public const string BurstWaitMaxMs = Prefix + "BurstWaitMaxMs";
+                public const string BurstWaitMaxMs = Prefix + "burst-wait-max-ms";
             }
 
             /// <summary>
@@ -401,7 +456,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// </remarks>
             public static class Logging
             {
-                private const string Prefix = "Optimizely.Runtime.Logging.";
+                private const string Prefix = "logging-";
 
                 /// <summary>
                 /// All log writes per second.
@@ -411,10 +466,10 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// holds steady as traffic changes is a site logging per unit of work; a ratio
                 /// that climbs on its own is a level someone left turned up.
                 /// </remarks>
-                public const string WritesPerSecond = Prefix + "WritesPerSecond";
+                public const string WritesPerSecond = Prefix + "writes-per-second";
 
                 /// <summary>Log writes at warning level per second.</summary>
-                public const string WarningsPerSecond = Prefix + "WarningsPerSecond";
+                public const string WarningsPerSecond = Prefix + "warnings-per-second";
 
                 /// <summary>
                 /// Log writes at error level or worse per second.
@@ -424,7 +479,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// flat total with a climbing error rate is a fault the site is absorbing quietly;
                 /// a climbing total with a flat error rate is cost without a cause.
                 /// </remarks>
-                public const string ErrorsPerSecond = Prefix + "ErrorsPerSecond";
+                public const string ErrorsPerSecond = Prefix + "errors-per-second";
             }
 
             /// <summary>
@@ -447,7 +502,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             /// </remarks>
             public static class Http
             {
-                private const string Prefix = "Optimizely.Runtime.Http.";
+                private const string Prefix = "http-";
 
                 /// <summary>
                 /// Responses classified per second.
@@ -458,7 +513,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// traffic, so a flat zero here beside an empty share is a quiet site rather than a
                 /// broken counter.
                 /// </remarks>
-                public const string ResponsesPerSecond = Prefix + "ResponsesPerSecond";
+                public const string ResponsesPerSecond = Prefix + "responses-per-second";
 
                 /// <summary>
                 /// Percentage of responses any cache may store and reuse, shared ones included.
@@ -468,10 +523,10 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// on how much traffic can be kept away from the origin, and on most Optimizely
                 /// sites it is far lower than whoever bought the CDN believes.
                 /// </remarks>
-                public const string PublicPercent = Prefix + "PublicPercent";
+                public const string PublicPercent = Prefix + "public-percent";
 
                 /// <summary>Percentage reusable by the one browser that asked, and nothing else.</summary>
-                public const string PrivatePercent = Prefix + "PrivatePercent";
+                public const string PrivatePercent = Prefix + "private-percent";
 
                 /// <summary>
                 /// Percentage that may be stored but not reused without asking first.
@@ -481,10 +536,10 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// <see cref="ValidatorPercent"/>, which decides whether that request costs a 304
                 /// or the whole body again.
                 /// </remarks>
-                public const string RevalidatePercent = Prefix + "RevalidatePercent";
+                public const string RevalidatePercent = Prefix + "revalidate-percent";
 
                 /// <summary>Percentage no cache may store at all.</summary>
-                public const string NoStorePercent = Prefix + "NoStorePercent";
+                public const string NoStorePercent = Prefix + "no-store-percent";
 
                 /// <summary>
                 /// Percentage that said nothing about caching at all.
@@ -495,7 +550,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// means the site cannot say how long its own output is being reused for or
                 /// whether it is being reused at all.
                 /// </remarks>
-                public const string NoDirectivePercent = Prefix + "NoDirectivePercent";
+                public const string NoDirectivePercent = Prefix + "no-directive-percent";
 
                 /// <summary>
                 /// Stated freshness lifetime, in seconds, of a response that has one.
@@ -506,10 +561,10 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// towards a number no response ever stated. Read the counter's own aggregates:
                 /// count is how many responses committed to a lifetime, mean is how long for.
                 /// </remarks>
-                public const string FreshnessSeconds = Prefix + "FreshnessSeconds";
+                public const string FreshnessSeconds = Prefix + "freshness-seconds";
 
                 /// <summary>Percentage carrying an <c>ETag</c> or a <c>Last-Modified</c>.</summary>
-                public const string ValidatorPercent = Prefix + "ValidatorPercent";
+                public const string ValidatorPercent = Prefix + "validator-percent";
 
                 /// <summary>
                 /// Percentage claiming to be shared-cacheable while also setting a cookie.
@@ -521,13 +576,13 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// the origin keeps serving it. Nothing errors and no header is wrong on its own,
                 /// which is why this needs a counter to be visible at all.
                 /// </remarks>
-                public const string SharedCacheConflictPercent = Prefix + "SharedCacheConflictPercent";
+                public const string SharedCacheConflictPercent = Prefix + "shared-cache-conflict-percent";
             }
 
             /// <summary>The process itself, from the uptime reporter.</summary>
             public static class Process
             {
-                private const string Prefix = "Optimizely.Runtime.Process.";
+                private const string Prefix = "process-";
 
                 /// <summary>Seconds since the worker process started.</summary>
                 /// <remarks>
@@ -546,38 +601,38 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
                 /// teeth is the thing to take to whoever owns the hosting.
                 /// </para>
                 /// </remarks>
-                public const string UptimeSeconds = Prefix + "UptimeSeconds";
+                public const string UptimeSeconds = Prefix + "uptime-seconds";
             }
         }
 
         /// <summary>Cart and order operations, from the Commerce order decorator.</summary>
         public static class CommerceOrders
         {
-            private const string Prefix = "Optimizely.Commerce.Orders.";
+            private const string Prefix = "orders-";
 
             /// <summary>Saves, covering Save, SaveAsPaymentPlan and SaveAsPurchaseOrder.</summary>
-            public static readonly CounterPair Save = Pair("Save");
+            public static readonly CounterPair Save = Pair("save");
 
             /// <summary>Loads, covering every load overload.</summary>
-            public static readonly CounterPair Load = Pair("Load");
+            public static readonly CounterPair Load = Pair("load");
 
             /// <summary>Order group creation.</summary>
-            public static readonly CounterPair Create = Pair("Create");
+            public static readonly CounterPair Create = Pair("create");
 
             /// <summary>Order group deletion.</summary>
-            public static readonly CounterPair Delete = Pair("Delete");
+            public static readonly CounterPair Delete = Pair("delete");
 
             /// <summary>Line items on a cart that was saved or loaded.</summary>
-            public const string CartLineItemCount = Prefix + "CartLineItemCount";
+            public const string CartLineItemCount = Prefix + "cart-line-item-count";
 
             /// <summary>Value of a cart that was saved or loaded.</summary>
-            public const string CartTotal = Prefix + "CartTotal";
+            public const string CartTotal = Prefix + "cart-total";
 
             /// <summary>Carts returned by a batch load.</summary>
-            public const string CartsLoaded = Prefix + "CartsLoaded";
+            public const string CartsLoaded = Prefix + "carts-loaded";
 
             private static CounterPair Pair(string operation) =>
-                new CounterPair(Prefix + operation + "TimeMs", Prefix + operation + "Operations");
+                new CounterPair(Prefix + operation + "-ms", Prefix + operation + "-count");
         }
     }
 }

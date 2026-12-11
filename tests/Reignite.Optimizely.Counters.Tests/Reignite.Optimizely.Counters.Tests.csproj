@@ -57,6 +57,7 @@
     <PackageReference Include="EPiServer.CMS.Core" Version="$(OptimizelyV11Version)" />
     <PackageReference Include="EPiServer.Framework" Version="$(OptimizelyV11Version)" />
     <PackageReference Include="EPiServer.Commerce.Core" Version="$(CommerceV13Version)" />
+    <PackageReference Include="EPiServer.Find" Version="$(FindV11Version)" />
     <!-- DispatchProxy is not in the .NET Framework BCL; the test doubles are built on it. -->
     <PackageReference Include="System.Reflection.DispatchProxy" Version="4.7.1" />
     <!-- V11 has no IServiceCollection. Its container is StructureMap, and the container tests
@@ -79,13 +80,16 @@
     <PackageReference Include="EPiServer.CMS.Core" Version="$(OptimizelyV12Version)" />
     <PackageReference Include="EPiServer.Framework" Version="$(OptimizelyV12Version)" />
     <PackageReference Include="EPiServer.Commerce.Core" Version="$(CommerceV14Version)" />
+    <PackageReference Include="EPiServer.Find" Version="$(FindV12Version)" />
   </ItemGroup>
 
-  <!-- .NET 10 (V13 / Commerce 15) -->
+  <!-- .NET 10 (V13 / Commerce 15). Find has no CMS 13 line - see Directory.Build.props - so the Find
+       reference here is the newest line as a second point on the V12 major, not a V13 claim. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <PackageReference Include="EPiServer.CMS.Core" Version="$(OptimizelyV13Version)" />
     <PackageReference Include="EPiServer.Framework" Version="$(OptimizelyV13Version)" />
     <PackageReference Include="EPiServer.Commerce.Core" Version="$(CommerceV15Version)" />
+    <PackageReference Include="EPiServer.Find" Version="$(FindLatestVersion)" />
   </ItemGroup>
 
   <!--

@@ -156,6 +156,14 @@
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
       <_Parameter1>Reignite.Optimizely.Counters.Tests</_Parameter1>
     </AssemblyAttribute>
+    <!--
+      DispatchProxyFactory, for the Find client decorator, which implements an interface it cannot
+      reference at compile time. Visible to the CMS package rather than made public: it is a helper
+      for implementing someone else's interface, not part of what this package offers a site.
+    -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Reignite.Optimizely.Counters.CMS</_Parameter1>
+    </AssemblyAttribute>
   </ItemGroup>
 
 </Project>

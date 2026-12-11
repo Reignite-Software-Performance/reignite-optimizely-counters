@@ -22,7 +22,7 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
         private static readonly IReadOnlyList<string> AllCounterNames = BuildCounterNames();
 
         /// <summary>
-        /// Gets all counter names that are published by Optimizely-Performance EventSource.
+        /// Gets all counter names that are published by the Reignite.Optimizely EventSource.
         /// Application Insights should be configured to collect these.
         /// </summary>
         public static IEnumerable<string> GetAllCounterNames() => AllCounterNames;
@@ -96,6 +96,16 @@ namespace Reignite.Optimizely.Counters.Core.Telemetry
             names.Add(CmsEvents.RemoteEventsPerSecond);
             names.Add(CmsEvents.RemoteEventFailuresPerSecond);
             names.Add(CmsEvents.AverageRemoteEventDeliveryTimeMs);
+
+            // CMS - Find, from InstrumentedFindClient. Registered on every version and whether or
+            // not Find is installed, on the same reasoning as the V13-only event counters above:
+            // an unfilled counter costs a name in the registry and nothing else.
+            AddPair(CmsFind.Query);
+            AddPair(CmsFind.Index);
+            AddPair(CmsFind.Delete);
+            names.Add(CmsFind.QueryFailures);
+            names.Add(CmsFind.IndexFailures);
+            names.Add(CmsFind.DeleteFailures);
 
             // Commerce - Orders, from InstrumentedOrderRepository. Save covers Save,
             // SaveAsPaymentPlan and SaveAsPurchaseOrder; Load covers all four load overloads.

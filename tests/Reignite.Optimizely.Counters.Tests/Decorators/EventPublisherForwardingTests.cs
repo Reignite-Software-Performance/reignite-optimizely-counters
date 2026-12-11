@@ -59,10 +59,10 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
             MetricFlush.Run(decorator);
 
             // Three events over the 60 second reporting window, one of them a broadcast.
-            Assert.Equal(3.0 / 60.0, ValueOf(tracker, "Optimizely.CMS.Events.EventsPerSecond"), precision: 6);
-            Assert.Equal(1.0 / 60.0, ValueOf(tracker, "Optimizely.CMS.Events.RemoteEventsPerSecond"), precision: 6);
-            Assert.Equal(0.0, ValueOf(tracker, "Optimizely.CMS.Events.RemoteEventFailuresPerSecond"), precision: 6);
-            Assert.Contains("Optimizely.CMS.Events.AverageRemoteEventDeliveryTimeMs", tracker.Names);
+            Assert.Equal(3.0 / 60.0, ValueOf(tracker, "events-events-per-second"), precision: 6);
+            Assert.Equal(1.0 / 60.0, ValueOf(tracker, "events-remote-events-per-second"), precision: 6);
+            Assert.Equal(0.0, ValueOf(tracker, "events-remote-event-failures-per-second"), precision: 6);
+            Assert.Contains("events-average-remote-event-delivery-ms", tracker.Names);
         }
 
         [Fact]
@@ -77,11 +77,11 @@ namespace Reignite.Optimizely.Counters.Tests.Decorators
 
             MetricFlush.Run(decorator);
 
-            Assert.Equal(1.0 / 60.0, ValueOf(tracker, "Optimizely.CMS.Events.RemoteEventFailuresPerSecond"), precision: 6);
+            Assert.Equal(1.0 / 60.0, ValueOf(tracker, "events-remote-event-failures-per-second"), precision: 6);
 
             // A failed broadcast never delivered, so it must not be folded into the delivery-time
             // average - that average is read as "how slow is the message bus", not "did it work".
-            Assert.DoesNotContain("Optimizely.CMS.Events.AverageRemoteEventDeliveryTimeMs", tracker.Names);
+            Assert.DoesNotContain("events-average-remote-event-delivery-ms", tracker.Names);
         }
 
         [Fact]

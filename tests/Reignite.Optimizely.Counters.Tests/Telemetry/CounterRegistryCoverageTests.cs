@@ -28,12 +28,6 @@ namespace Reignite.Optimizely.Counters.Tests.Telemetry
         }
 
         [Fact]
-        public void Every_counter_name_is_namespaced_under_Optimizely()
-        {
-            Assert.All(Registered, name => Assert.StartsWith("Optimizely.", name));
-        }
-
-        [Fact]
         public void Everything_the_emitters_emit_is_registered()
         {
             var emitted = EmitEverything();

@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using EPiServer;
 using EPiServer.Framework;
 using EPiServer.Framework.Initialization;
@@ -76,27 +77,30 @@ namespace Reignite.Optimizely.Counters.CMS.Initialization
         /// fell back to its default and `Enabled=false` did not switch the package off.
         /// </para>
         /// <para>
-        /// V11 is unaffected and keeps registering here: it configures through
-        /// <c>IServiceConfigurationProvider</c> and reads <c>appSettings</c>, neither of which has
-        /// this ordering problem.
+        /// V11 raises the same event, so it now defers too. This used to keep registering inline
+        /// on the theory that V11 configures through <c>IServiceConfigurationProvider</c> and reads
+        /// <c>appSettings</c>, neither of which has the ordering problem. A real CMS 11 host
+        /// disproved it: on a minimal site this module's ConfigureContainer ran before the CMS core
+        /// registered <c>IContentLoader</c>, and <c>Intercept&lt;IContentLoader&gt;</c> threw
+        /// "There is no service registered for EPiServer.IContentLoader" at startup.
         /// </para>
         /// </remarks>
         public void ConfigureContainer(ServiceConfigurationContext context)
         {
             _logger = _deferredLogger = ResolveLogger<CMSPerformanceCountersModule>(context);
 
-#if CMS11
-            Configure(context);
-#else
+            // Defer on every version. CMS 11 raises ConfigurationComplete too (it lives on
+            // EPiServer.ServiceLocation.ServiceConfigurationContext), and deferring is what makes
+            // Intercept<IContentLoader> safe when this module's ConfigureContainer runs before the
+            // CMS core has registered IContentLoader.
+            //
             // The captured context, not the event argument: the event exposes
             // ServiceConfigurationEventArgs, while every helper here takes the
-            // ServiceConfigurationContext (and its IServiceCollection) that the framework
-            // handed to ConfigureContainer. Both point at the same collection.
+            // ServiceConfigurationContext (and its IServiceCollection) that the framework handed to
+            // ConfigureContainer. Both point at the same collection.
             context.ConfigurationComplete += (_, _) => Configure(context);
-#endif
         }
 
-#if !CMS11
         /// <summary>
         /// Test seam: runs the pass <see cref="ConfigureContainer"/> defers to
         /// <see cref="ServiceConfigurationContext.ConfigurationComplete"/>.
@@ -106,10 +110,9 @@ namespace Reignite.Optimizely.Counters.CMS.Initialization
         /// The framework raises that event itself and nothing outside it can, so without this the
         /// registrations could not be exercised at all and a broken intercept would go unnoticed
         /// until a site started. Internal: it is not part of the package's surface and no site
-        /// should call it. Production goes through the event.
+        /// should call it. Production goes through the event on every version.
         /// </remarks>
         internal void CompleteConfiguration(ServiceConfigurationContext context) => Configure(context);
-#endif
 
         /// <summary>
         /// The actual configuration pass: reads the settings, validates the version and registers
@@ -277,14 +280,14 @@ namespace Reignite.Optimizely.Counters.CMS.Initialization
                 (services, defaultImplementation) => new InstrumentedContentLoader(
                     defaultImplementation,
                     Resolve<IMetricTracker>(services),
-                    Resolve<ILogger<InstrumentedContentLoader>>(services)));
+                    DecoratorLogger<InstrumentedContentLoader>(services)));
 
             // Intercept IContentRepository with instrumented decorator
             context.Services.Intercept<IContentRepository>(
                 (services, defaultImplementation) => new InstrumentedContentRepository(
                     defaultImplementation,
                     Resolve<IMetricTracker>(services),
-                    Resolve<ILogger<InstrumentedContentRepository>>(services)));
+                    DecoratorLogger<InstrumentedContentRepository>(services)));
 
             // Intercept ISynchronizedObjectInstanceCache with instrumented decorator. The cascade
             // recorder is resolved optionally: it is only registered once the memory cache one layer
@@ -294,7 +297,7 @@ namespace Reignite.Optimizely.Counters.CMS.Initialization
                 (services, defaultImplementation) => new InstrumentedSynchronizedObjectInstanceCache(
                     defaultImplementation,
                     Resolve<IMetricTracker>(services),
-                    Resolve<ILogger<InstrumentedSynchronizedObjectInstanceCache>>(services),
+                    DecoratorLogger<InstrumentedSynchronizedObjectInstanceCache>(services),
                     CascadeRecorder(services)));
 
 #if CMS13
@@ -303,7 +306,7 @@ namespace Reignite.Optimizely.Counters.CMS.Initialization
                 (services, defaultImplementation) => new InstrumentedEventPublisher(
                     defaultImplementation,
                     Resolve<IMetricTracker>(services),
-                    Resolve<ILogger<InstrumentedEventPublisher>>(services)));
+                    DecoratorLogger<InstrumentedEventPublisher>(services)));
 
             _logger?.LogInformation(
                 "Registered decorators: IContentLoader, IContentRepository, ISynchronizedObjectInstanceCache, IEventPublisher");
@@ -313,9 +316,105 @@ namespace Reignite.Optimizely.Counters.CMS.Initialization
                 "IEventPublisher is V13-only and was not registered.");
 #endif
 
+            RegisterFindClient(context);
+
             // TODO: Add more decorators
-            // - IClient (Find search tracking - V11/V12 only)
             // - Graph client (V13 only)
+        }
+
+        /// <summary>
+        /// Decorates Optimizely Find's <c>IClient</c>, if the site has Find.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// This package does not reference Find - it is licensed and installed separately, and a
+        /// reference would force it onto every consumer - so the interface is found by name at
+        /// runtime and the interception is closed over it by reflection. Every outcome that leaves
+        /// <c>IClient</c> undecorated is logged with its reason, because "Find was not counted" is
+        /// otherwise indistinguishable from "Find was not used".
+        /// </para>
+        /// <para>
+        /// A site that has Find but has not called <c>AddFind</c> has no <c>IClient</c>
+        /// registration to intercept, and Intercept throws for that. It is caught and logged: a
+        /// site with no Find counters is a nuisance, a site that will not start is an outage.
+        /// </para>
+        /// </remarks>
+        private void RegisterFindClient(ServiceConfigurationContext context)
+        {
+            if (!_options.Find.Enabled)
+            {
+                _logger?.LogInformation(
+                    "Optimizely Find instrumentation is switched off by configuration " +
+                    "('{SectionName}:Find:Enabled' is false). IClient is left undecorated.",
+                    InstrumentationOptions.SectionName);
+                return;
+            }
+
+            var clientType = FindClientType();
+
+            if (clientType == null)
+            {
+                _logger?.LogInformation(
+                    "Optimizely Find is not installed (the EPiServer.Find assembly could not be " +
+                    "loaded), so IClient was not decorated and no find-* counters will be published.");
+                return;
+            }
+
+            try
+            {
+                typeof(CMSPerformanceCountersModule)
+                    .GetMethod(nameof(InterceptFindClient), BindingFlags.NonPublic | BindingFlags.Static)!
+                    .MakeGenericMethod(clientType)
+                    .Invoke(null, new object[] { context });
+
+                _logger?.LogInformation(
+                    "Registered decorator: {FindClient}. Find queries, index and delete calls will be counted.",
+                    clientType.FullName);
+            }
+            catch (Exception ex)
+            {
+                var cause = ex is TargetInvocationException && ex.InnerException != null ? ex.InnerException : ex;
+
+                _logger?.LogWarning(
+                    cause,
+                    "Could not decorate {FindClient}, so Find calls will not be counted. This is " +
+                    "expected when Find is installed but AddFind was never called, because there is " +
+                    "no IClient registration to wrap. Find itself is unaffected.",
+                    clientType.FullName);
+            }
+        }
+
+        /// <summary>
+        /// Finds <c>EPiServer.Find.IClient</c> without a compile-time reference to it.
+        /// </summary>
+        /// <returns>The interface, or null when Find is not installed or cannot be loaded.</returns>
+        private static Type? FindClientType()
+        {
+            try
+            {
+                return Type.GetType("EPiServer.Find.IClient, EPiServer.Find", throwOnError: false);
+            }
+            catch (Exception ex) when (ex is System.IO.IOException || ex is BadImageFormatException)
+            {
+                // Present but not loadable - a version this runtime cannot bind. Reported by the
+                // caller as "not installed", which is the observable truth: nothing is decorated.
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// The closed-generic half of <see cref="RegisterFindClient"/>: <c>Intercept</c> needs the
+        /// service type as a type argument, and Find's is only known at runtime.
+        /// </summary>
+        private static void InterceptFindClient<TClient>(ServiceConfigurationContext context)
+            where TClient : class
+        {
+            context.Services.Intercept<TClient>(
+                (services, defaultImplementation) => (TClient)InstrumentedFindClient.Create(
+                    typeof(TClient),
+                    defaultImplementation,
+                    Resolve<IMetricTracker>(services),
+                    DecoratorLogger<InstrumentedFindClient>(services)));
         }
 
 #if CMS11

@@ -9,7 +9,7 @@
     <Authors>Reignite Software Performance</Authors>
     <Company>Reignite Software Performance</Company>
     <Copyright>Copyright (c) Reignite Software Performance. All rights reserved.</Copyright>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <!--
       A custom license file, not an SPDX expression: the Reignite Source-Available License allows
       free development, test, staging and evaluation use but requires an active Reignite plan for
@@ -112,6 +112,27 @@
          downgrade warning. The two have to move together. -->
     <OptimizelyV13Version>13.0.2</OptimizelyV13Version>
     <CommerceV15Version>15.0.0</CommerceV15Version>
+  </PropertyGroup>
+
+  <!--
+    Optimizely Find, used by the TEST project only. The packages declare no dependency on Find at
+    all: the Find client decorator implements IClient through DispatchProxy, finding the interface
+    by name at runtime, precisely so that Find - which is licensed separately - is never forced onto
+    a site that does not use it.
+
+    Find ships in lines, and each runs against one CMS major:
+      13.x  CMS 11 (.NET Framework)            -> FindV11Version, net472 tests
+      14-17 CMS 12 (EPiServer.Find.Cms asks for CMS UI Core >= 12.x, < 13) -> FindV12Version, the
+            net6.0-net9.0 tests, with the newest line below as a second point on the same major
+    There is NO Find line for CMS 13: even Find.Cms 17.1.0 caps CMS at < 13. So FindLatestVersion is
+    a second point on the V12 major, not a V13 claim - it is attached to the net10.0 test target
+    only because that target needs some Find version, and because 17 is where the *Async members
+    appear, which the decorator has to handle. Nothing here is declared in a nuspec.
+  -->
+  <PropertyGroup>
+    <FindV11Version>13.2.11</FindV11Version>
+    <FindV12Version>14.2.4</FindV12Version>
+    <FindLatestVersion>17.1.0</FindLatestVersion>
   </PropertyGroup>
 
 </Project>

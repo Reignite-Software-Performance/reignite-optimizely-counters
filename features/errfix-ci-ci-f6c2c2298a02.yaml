@@ -79,5 +79,3 @@ cost:
 created: '2026-11-22T00:41:36.947Z'
 goalId: dispatch-isolation-a-dispatch-s-effects-stay-inside-its-own
 action: code
-status: queued
-updated: '2026-11-22T00:41:36.947Z'

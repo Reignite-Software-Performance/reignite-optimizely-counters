@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 namespace Reignite.Optimizely.Counters.Core.Telemetry
 {
     /// <summary>
-    /// Wires the Optimizely-Performance EventSource up to whatever telemetry system the host is
+    /// Wires the Reignite.Optimizely EventSource up to whatever telemetry system the host is
     /// running, and explains in the log what it found.
     /// <para>
     /// The CMS and Commerce initialization modules both do this, identically, so the logic lives

@@ -5,7 +5,7 @@
 > Nothing below was built, and nothing below should be built. The user considered an in-process
 > collector for this package's own counters twice and rejected it both times, along with the
 > republishing of `Reignite.Optimizely.DotNetCounters`' counters that it depends on. The
-> shipped design is the opposite one: publish to the `Optimizely-Performance` EventSource and
+> shipped design is the opposite one: publish to the `Reignite.Optimizely` EventSource and
 > leave collection to whatever the host already runs. See [README.md](README.md) for what the
 > product actually does, and [TELEMETRY_ARCHITECTURE.md](TELEMETRY_ARCHITECTURE.md) for why.
 >
@@ -19,7 +19,7 @@
 
 **Before**: Two separate collection systems:
 1. `Reignite.Optimizely.DotNetCounters` collects **System.Runtime** counters
-2. Our `Optimizely-Performance` EventSource publishes custom counters
+2. Our `Reignite.Optimizely` EventSource publishes custom counters
 3. They don't know about each other - Application Insights sees them as separate
 
 **Goal**: Merge both into a single unified collection so Application Insights receives:
@@ -55,7 +55,7 @@
      │  OnEventSourceCreated():          │
      │    if (System.Runtime)            │
      │      EnableEvents(...)            │
-     │    if (Optimizely-Performance)    │
+     │    if (Reignite.Optimizely)    │
      │      EnableEvents(...)            │
      │                                   │
      │  OnEventWritten():                │
@@ -106,8 +106,8 @@ protected override void OnEventSourceCreated(EventSource eventSource)
             new Dictionary<string, string> { { "EventCounterIntervalSec", "1" } });
     }
 
-    // Enable our custom Optimizely-Performance counters
-    else if (eventSource.Name == "Optimizely-Performance")
+    // Enable our custom Reignite.Optimizely counters
+    else if (eventSource.Name == "Reignite.Optimizely")
     {
         EnableEvents(eventSource, EventLevel.Informational, EventKeywords.All,
             new Dictionary<string, string> { { "EventCounterIntervalSec", "1" } });
@@ -135,7 +135,7 @@ public static class UnifiedPerformanceCounters
     
     public static void Initialize(ILogger? logger = null)
     {
-        // Create single EventListener for both System.Runtime and Optimizely-Performance
+        // Create single EventListener for both System.Runtime and Reignite.Optimizely
         UnifiedEventCounterListener.Initialize(_metrics, logger);
     }
 
@@ -191,11 +191,11 @@ Our Package:
         ↓
     UnifiedEventCounterListener enables:
         - System.Runtime EventSource
-        - Optimizely-Performance EventSource
+        - Reignite.Optimizely EventSource
         ↓
     Single _metrics dictionary contains BOTH:
         - cpu-usage, gc-heap-size (from System.Runtime)
-        - LoadTimeMs, SaveTimeMs (from Optimizely-Performance)
+        - LoadTimeMs, SaveTimeMs (from Reignite.Optimizely)
         ↓
     Application Insights collects all metrics together
 
@@ -249,7 +249,7 @@ monitor-lock-contention-count
 active-timer-count
 ```
 
-### From Optimizely-Performance
+### From Reignite.Optimizely
 
 ```
 Optimizely.CMS.Content.LoadTimeMs[Operation=Get]
@@ -273,9 +273,9 @@ Optimizely.Commerce.Orders.CartTotal[Currency=USD]
 ## Startup Logs
 
 ```
-[INFO] Unified performance counter collection initialized - collecting System.Runtime and Optimizely-Performance EventSources
+[INFO] Unified performance counter collection initialized - collecting System.Runtime and Reignite.Optimizely EventSources
 [DEBUG] Enabled EventSource: System.Runtime
-[INFO] Enabled EventSource: Optimizely-Performance
+[INFO] Enabled EventSource: Reignite.Optimizely
 [INFO] Telemetry Detection: Application Insights 2.22.0, EventCounters
 [INFO] Application Insights integration enabled - metrics will be collected automatically
 ```
@@ -290,14 +290,14 @@ Optimizely.Commerce.Orders.CartTotal[Currency=USD]
 # List available EventSources
 dotnet-counters list --process-id <pid>
 
-# Monitor both System.Runtime and Optimizely-Performance
-dotnet-counters monitor --process-id <pid> System.Runtime Optimizely-Performance
+# Monitor both System.Runtime and Reignite.Optimizely
+dotnet-counters monitor --process-id <pid> System.Runtime Reignite.Optimizely
 
 # Output shows BOTH sets of metrics together
 [System.Runtime]
     cpu-usage (%)                                         12.5
     gc-heap-size (MB)                                     45.2
-[Optimizely-Performance]
+[Reignite.Optimizely]
     Optimizely.CMS.Content.LoadTimeMs[Operation=Get]      15.3
     Optimizely.Commerce.Orders.CartTotal[Currency=USD]    127.50
 ```
@@ -323,7 +323,7 @@ foreach (var (name, value) in allMetrics)
 - **DotNetCounters** was a separate package we had a dependency on
 - We called `PerformanceCountersBridge.Initialize()` to initialize it
 - It collected System.Runtime counters
-- We published separate Optimizely-Performance counters
+- We published separate Reignite.Optimizely counters
 - They didn't integrate
 
 ### After This Change
@@ -332,7 +332,7 @@ foreach (var (name, value) in allMetrics)
 - But we **DON'T call** `PerformanceCountersBridge.Initialize()`
 - Instead we call `UnifiedPerformanceCounters.Initialize()`
 - Our UnifiedEventListener **replaces** DotNetCounters' EventListener
-- We collect **both** System.Runtime and Optimizely-Performance together
+- We collect **both** System.Runtime and Reignite.Optimizely together
 
 ### Should We Still Depend on DotNetCounters?
 
@@ -354,7 +354,7 @@ foreach (var (name, value) in allMetrics)
 
 ## Summary
 
-✅ **Unified EventListener** collects System.Runtime + Optimizely-Performance  
+✅ **Unified EventListener** collects System.Runtime + Reignite.Optimizely  
 ✅ **Single dictionary** contains all metrics  
 ✅ **Application Insights** sees everything together  
 ✅ **Replaces** DotNetCounters EventListener with our enhanced version  
