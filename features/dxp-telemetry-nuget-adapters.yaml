@@ -1,0 +1,13 @@
+id: dxp-telemetry-nuget-adapters
+project: reignite-optimizely-counters
+title: Build DXP Telemetry NuGet packages for classic Application Insights and OpenTelemetry
+description: Package opt-in Reignite Optimizely DXP incident telemetry with mutually exclusive classic Application Insights and OpenTelemetry adapters. Reuse existing DXP instrumentation and leave customers’ current telemetry untouched.
+prompt: Fresh branch off origin/dev. Add SDK-specific install choices Reignite.Optimizely.Dxp.Telemetry.ApplicationInsights and Reignite.Optimizely.Dxp.Telemetry.OpenTelemetry (check official naming conventions and package uniqueness, no publish). Share the Profiler phased-capture contract and package-local host adapter glue; minimize dependencies and use local upstream artifacts for dry-run restores. Do not start full Profiler or a duplicate collector when existing source is attached; use available runtime/Optimizely counters only with explicit opt-in and one exporter/source, idempotent registration, no global pipeline configuration, and no effect on the host's App Insights stream. Classic AI 2.x and modern OTel/AI 3.x are distinct adapters; route only selected Reignite data via the authenticated per-install API path so customer cannot choose a destination. No shared or fallback destination, no Azure or reused host credentials in package, no blocking uploads on app requests. Maintain AppMetrics baseline distinct from versioned incident AppEvents and package-origin canary, as supported by API contract. Document runtime/host matrix from actual successful restore/start; test CMS11/net472 classic support and CMS12/13 supported classic/modern combinations, including custom EventSource bridge where necessary without relying on harness-only behavior; unsupported combinations explicit, no claim of SDK availability. Confirm 5/1/5 windows/local observed payload, no duplicate registrations, disabled safety, scoped capacity-eviction event with deterministic reason plus real host-path test where possible rather than only presence, package-origin canary ready for dev cloud smoke, host exporter failure under load. Apply existing source-available license and NuGet acceptance, package install docs, and opt-in setup steps. Local packs only; no publication, setup on real customer hosts, or Azure mutations.
+dependsOn: [feat:profiler/incident-telemetry-phased-capture, feat:api/customer-application-insights-provisioning-and-ingestion]
+goalId: ship-and-verify-customer-isolated-dxp-and-configured-commerc
+created: '2026-12-21T04:53:23.702Z'
+action: code
+cost:
+  estimatedLines: 726
+  estimatedTokens: 37853
+  estimatedCost: 0.57
