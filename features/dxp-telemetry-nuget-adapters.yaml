@@ -7,5 +7,7 @@ dependsOn: [feat:profiler/incident-telemetry-phased-capture, feat:api/customer-a
 goalId: ship-and-verify-customer-isolated-dxp-and-configured-commerc
 created: '2026-12-21T04:53:23.702Z'
 action: code
-status: pending
-updated: '2026-12-21T04:53:23.702Z'
+cost:
+  estimatedLines: 726
+  estimatedTokens: 37853
+  estimatedCost: 0.57
