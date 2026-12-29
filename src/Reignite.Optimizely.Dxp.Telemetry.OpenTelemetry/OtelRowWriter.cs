@@ -59,7 +59,7 @@ namespace Reignite.Optimizely.Dxp.Telemetry.OpenTelemetry
         {
             if (row.Kind == RowKind.Metric)
             {
-                var tags = new List<KeyValuePair<string, object?>> { new KeyValuePair<string, object?>("metric", row.Name) };
+                var tags = new List<KeyValuePair<string, object?>> { new KeyValuePair<string, object?>("row.name", row.Name) };
                 foreach (var p in row.Properties) tags.Add(new KeyValuePair<string, object?>(p.Key, p.Value));
                 tags.Add(new KeyValuePair<string, object?>("aggregate", "mean"));
                 var series = row.Name + "|" + (row.Properties.TryGetValue("source", out var s) ? s : "");

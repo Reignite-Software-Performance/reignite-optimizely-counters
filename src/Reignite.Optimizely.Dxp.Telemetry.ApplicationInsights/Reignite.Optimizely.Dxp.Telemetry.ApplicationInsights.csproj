@@ -19,4 +19,7 @@
     <PackageReference Include="Microsoft.ApplicationInsights" Version="2.22.0" />
     <PackageReference Include="Reignite.Profiler.IncidentTelemetry" Version="$(ProfilerIncidentTelemetryVersion)" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Reignite.Optimizely.Dxp.Telemetry.ApplicationInsights.Tests" />
+  </ItemGroup>
 </Project>

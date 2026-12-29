@@ -87,7 +87,7 @@ namespace Reignite.Optimizely.Dxp.Telemetry.OpenTelemetry
             if (_writer == null || queue == null) return;
             lock (_gate)
             {
-                _queue = queue;
+                _queue = queue; Interlocked.Exchange(ref _lastDrop, queue.Dropped);
                 _evictionTimer?.Dispose();
                 var i = _options.EvictionPollInterval;
                 _evictionTimer = new Timer(_ => PollEvictions(), null, i, i);
@@ -102,7 +102,10 @@ namespace Reignite.Optimizely.Dxp.Telemetry.OpenTelemetry
         }
 
         /// <summary>Reports any evictions since the last poll as one event. Never throws.</summary>
-        public void PollEvictions()
+        public void PollEvictions() { _ = PollEvictionsAsync(); }
+
+        /// <summary>Same as <see cref="PollEvictions"/> but awaitable: the event is written AND flushed before the task completes. Never throws.</summary>
+        public async Task PollEvictionsAsync()
         {
             try
             {
@@ -110,8 +113,7 @@ namespace Reignite.Optimizely.Dxp.Telemetry.OpenTelemetry
                 var total = q.Dropped; var prev = Interlocked.Exchange(ref _lastDrop, total);
                 if (total <= prev) return;
                 var row = EnvelopeMapper.Eviction(q.LastDropReason ?? "", total, DateTimeOffset.UtcNow);
-                WriteRowsCore(new List<TelemetryRow> { row });
-                Interlocked.Increment(ref _evictions);
+                if (await WriteRowsAsync(new List<TelemetryRow> { row }, CancellationToken.None).ConfigureAwait(false)) Interlocked.Increment(ref _evictions);
             }
             catch (Exception) { Interlocked.Increment(ref _fail); }
         }
