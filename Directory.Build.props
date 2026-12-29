@@ -150,9 +150,9 @@
   </PropertyGroup>
 
   <!-- DXP telemetry adapters: the SDK-neutral capture contract from the Profiler, consumed from a LOCAL pack only
-       (dotnet pack in the Profiler worktree -o <dir>; export DXP_LOCAL_NUGET=<dir>). Nothing is published. -->
+       (set DXP_LOCAL_NUGET=<folder holding the 1.0.0 Reignite.Profiler.* packs>; never committed). Nothing is published. -->
   <PropertyGroup>
-    <ProfilerIncidentTelemetryVersion>0.0.1-local</ProfilerIncidentTelemetryVersion>
+    <ProfilerIncidentTelemetryVersion>1.0.0</ProfilerIncidentTelemetryVersion>
     <RestoreAdditionalProjectSources Condition="'$(DXP_LOCAL_NUGET)' != ''">$(DXP_LOCAL_NUGET)</RestoreAdditionalProjectSources>
   </PropertyGroup>
 
