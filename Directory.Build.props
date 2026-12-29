@@ -24,6 +24,18 @@
     <RepositoryType>git</RepositoryType>
     <PackageTags>optimizely episerver performance counters monitoring application-insights telemetry reignite</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!--
+      Symbols and SourceLink. The .NET SDK (8+) carries SourceLink for GitHub, so no package is
+      needed. Symbols ship as .snupkg beside each .nupkg; EmbedUntrackedSources covers generated files.
+    -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <Deterministic>true</Deterministic>
+    <!-- Normalises source paths so the same commit packs identically on any CI machine. -->
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true' Or '$(CI)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>

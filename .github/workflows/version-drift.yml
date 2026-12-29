@@ -1,0 +1,27 @@
+name: Version drift
+
+# Claude-free weekly check: main's package versions vs nuget.org latest. Fails when main has been
+# ahead longer than driftThresholdDays in scripts/release-policy.json (the one place it is set).
+# Read-only: no id-token, no publishing.
+
+on:
+  schedule:
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test scripts/tests
+      - run: node scripts/check-drift.mjs
