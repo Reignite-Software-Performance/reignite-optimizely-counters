@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- CLASSIC Application Insights 2.x adapter (CMS 11 / net472, and CMS 12/13 hosts still on the classic SDK).
+       Mutually exclusive with ...Telemetry.OpenTelemetry. Depends only on the SDK-neutral Profiler contract and
+       Microsoft.ApplicationInsights; NOT on Optimizely, Profiler agent, or the host's AI configuration. -->
+  <PropertyGroup>
+    <TargetFrameworks>net472;netstandard2.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <DefineConstants>$(DefineConstants);DXP_APPINSIGHTS</DefineConstants>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PackageId>Reignite.Optimizely.Dxp.Telemetry.ApplicationInsights</PackageId>
+    <Version>0.1.0-preview.1</Version>
+    <Description>Opt-in Reignite incident telemetry for Optimizely DXP using classic Application Insights 2.x. Sends only Reignite aggregates, directly and off the request path, to a SECOND connection string; the host's own Application Insights configuration is untouched.</Description>
+    <PackageTags>$(PackageTags) dxp incident-telemetry</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\Dxp\*.cs" LinkBase="Shared" />
+    <PackageReference Include="Microsoft.ApplicationInsights" Version="2.22.0" />
+    <PackageReference Include="Reignite.Profiler.IncidentTelemetry" Version="$(ProfilerIncidentTelemetryVersion)" />
+  </ItemGroup>
+</Project>
