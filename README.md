@@ -1488,6 +1488,18 @@ does not exist:
 
 ---
 
+## Releasing
+
+Plain SemVer; the version lives in `Directory.Build.props` (or a package's own csproj) and every
+package is 1.2.x or higher. Release by tagging a commit that is already on `main` with
+`v<semver>` (for example `v1.2.0`). `publish.yml` then refuses to push unless the tag equals the
+csproj version of the package(s) published, the commit is an ancestor of `origin/main`, and the
+version is new to nuget.org and not lower than the highest published. Running it by hand with
+`push` unchecked is a build, pack and verify dry run. A weekly workflow (`version-drift.yml`)
+flags a `main` that has been ahead of nuget.org for longer than `driftThresholdDays` in
+`scripts/release-policy.json`. See [CHANGELOG.md](CHANGELOG.md). Check locally with
+`node --test "scripts/tests/**/*.test.mjs"` and `node scripts/check-metadata.mjs`.
+
 ## Related packages
 
 - [Reignite.Optimizely.DotNetCounters](https://github.com/Reignite-Software-Performance/reignite-optimizely-dotnetcounters)
@@ -1496,7 +1508,7 @@ does not exist:
 ## Licensing
 
 Releases of this package are distributed under the **Reignite Source-Available License 1.0** — see
-[LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright (c) Reignite Software Performance. All rights
+[LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright (c) 2019-2027 Reignite Software Performance. All rights
 reserved.
 
 - **Free** for development, local, test, QA, staging, evaluation, and proof-of-concept use.
