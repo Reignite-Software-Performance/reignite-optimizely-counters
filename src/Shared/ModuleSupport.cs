@@ -179,7 +179,16 @@ namespace Reignite.Optimizely.Counters.Shared
 #else
             if (!options.Enabled)
             {
-                context.Services.TryAddSingleton<IMetricTracker, EventCounterMetricTracker>();
+                context.Services.TryAddSingleton<IMetricTracker>(sp =>
+                {
+                    var trackers = new System.Collections.Generic.List<IMetricTracker> { new EventCounterMetricTracker() };
+                    foreach (var tap in sp.GetServices<IMetricTap>())
+                    {
+                        trackers.Add(tap);
+                    }
+
+                    return trackers.Count == 1 ? trackers[0] : new CompositeMetricTracker(trackers);
+                });
                 return nameof(EventCounterMetricTracker);
             }
 
@@ -187,9 +196,22 @@ namespace Reignite.Optimizely.Counters.Shared
             // what releases the meter. Registering the type instead would leave the meter published
             // for the life of the process, which matters in tests and in hosts that restart the
             // container without restarting the process.
-            context.Services.TryAddSingleton<IMetricTracker>(_ => new CompositeMetricTracker(
-                new EventCounterMetricTracker(),
-                new MeterMetricTracker()));
+            // Taps (IMetricTap) ride along in the same composite, so they observe exactly what the
+            // EventCounter and Meter paths publish and there is no second recording path.
+            context.Services.TryAddSingleton<IMetricTracker>(sp =>
+            {
+                var trackers = new System.Collections.Generic.List<IMetricTracker>
+                {
+                    new EventCounterMetricTracker(),
+                    new MeterMetricTracker(),
+                };
+                foreach (var tap in sp.GetServices<IMetricTap>())
+                {
+                    trackers.Add(tap);
+                }
+
+                return new CompositeMetricTracker(trackers);
+            });
 
             return nameof(EventCounterMetricTracker) + " + " + nameof(MeterMetricTracker) +
                 " (meter '" + CounterNames.MeterName + "')";

@@ -3,12 +3,10 @@
     <Project Path="src/Reignite.Optimizely.Counters.CMS/Reignite.Optimizely.Counters.CMS.csproj" />
     <Project Path="src/Reignite.Optimizely.Counters.Commerce/Reignite.Optimizely.Counters.Commerce.csproj" />
     <Project Path="src/Reignite.Optimizely.Counters.Core/Reignite.Optimizely.Counters.Core.csproj" />
-    <Project Path="src/Reignite.Optimizely.Dxp.Telemetry.ApplicationInsights/Reignite.Optimizely.Dxp.Telemetry.ApplicationInsights.csproj" />
-    <Project Path="src/Reignite.Optimizely.Dxp.Telemetry.OpenTelemetry/Reignite.Optimizely.Dxp.Telemetry.OpenTelemetry.csproj" />
+    <Project Path="src/Reignite.Optimizely.Dxp.Telemetry/Reignite.Optimizely.Dxp.Telemetry.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Reignite.Optimizely.Counters.Tests/Reignite.Optimizely.Counters.Tests.csproj" />
-    <Project Path="tests/Reignite.Optimizely.Dxp.Telemetry.ApplicationInsights.Tests/Reignite.Optimizely.Dxp.Telemetry.ApplicationInsights.Tests.csproj" />
-    <Project Path="tests/Reignite.Optimizely.Dxp.Telemetry.OpenTelemetry.Tests/Reignite.Optimizely.Dxp.Telemetry.OpenTelemetry.Tests.csproj" />
+    <Project Path="tests/Reignite.Optimizely.Dxp.Telemetry.Tests/Reignite.Optimizely.Dxp.Telemetry.Tests.csproj" />
   </Folder>
 </Solution>
