@@ -10,6 +10,14 @@ const { packages } = await readPackages(process.cwd());
 const published = new Map();
 for (const p of packages) published.set(p.id, await fetchPublishedVersions(p.id));
 
+// `git log` over a shallow clone reports the shallow boundary commit as the one that introduced
+// everything, which makes every version look like it landed today and the check pass for the wrong
+// reason. Refuse rather than guess; workflows must check out with fetch-depth: 0.
+if (execFileSync('git', ['rev-parse', '--is-shallow-repository'], { encoding: 'utf8' }).trim() === 'true') {
+  console.error('::error::shallow clone: cannot tell when the version landed. Check out with fetch-depth: 0.');
+  process.exit(1);
+}
+
 let aheadSince = null;
 try {
   const out = execFileSync('git', ['log', '-1', '--format=%cI', '-G<Version>', '--', 'Directory.Build.props'], { encoding: 'utf8' }).trim();
