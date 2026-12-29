@@ -1508,7 +1508,7 @@ flags a `main` that has been ahead of nuget.org for longer than `driftThresholdD
 ## Licensing
 
 Releases of this package are distributed under the **Reignite Source-Available License 1.0** — see
-[LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright (c) Reignite Software Performance. All rights
+[LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright (c) 2025-2027 Reignite Software Performance. All rights
 reserved.
 
 - **Free** for development, local, test, QA, staging, evaluation, and proof-of-concept use.
