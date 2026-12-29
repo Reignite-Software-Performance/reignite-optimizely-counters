@@ -23,5 +23,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node --test scripts/tests
+      - run: node --test "scripts/tests/**/*.test.mjs"
       - run: node scripts/check-drift.mjs

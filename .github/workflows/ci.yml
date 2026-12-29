@@ -36,7 +36,7 @@ jobs:
       - name: Release scripts and packaging metadata
         if: matrix.framework == 'net10.0'
         run: |
-          node --test scripts/tests
+          node --test "scripts/tests/**/*.test.mjs"
           node scripts/check-metadata.mjs
 
       - name: Restore

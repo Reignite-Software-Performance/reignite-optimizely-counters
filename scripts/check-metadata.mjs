@@ -1,5 +1,5 @@
 // Fails when Directory.Build.props lacks the shared packaging metadata (incl. the package icon), a packable
-// project overrides it, or a Reignite copyright line is not 2025-2027. node scripts/check-metadata.mjs
+// project overrides it, or a Reignite copyright line is not 2019-2027. node scripts/check-metadata.mjs
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readPackages, checkMetadata, checkCopyrightYears, checkPackageIcon, YEAR_CHECKED_FILES } from './lib.mjs';

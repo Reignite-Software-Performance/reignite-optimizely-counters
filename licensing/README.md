@@ -69,7 +69,7 @@ Two facts to keep in mind:
 | `PackageLicenseFile` | `LICENSE` | Puts the license file in the `.nupkg` and shows it on nuget.org. |
 | `PackageRequireLicenseAcceptance` | `true` | Visual Studio shows a license acceptance dialog; PackageReference installs record acceptance. |
 | `PackageLicenseExpression` | *(remove)* | Mutually exclusive with `PackageLicenseFile`. An SPDX expression cannot express a custom production restriction. |
-| `Copyright` | `Copyright (c) 2025-2027 Reignite Software Performance. All rights reserved.` | Keeps the reservation visible in package metadata. |
+| `Copyright` | `Copyright (c) 2019-2027 Reignite Software Performance. All rights reserved.` | Keeps the reservation visible in package metadata. |
 
 ## Checklist before publishing
 

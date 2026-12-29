@@ -150,7 +150,7 @@ export function checkMetadata({ props, packages }) {
 }
 
 /** Licence/copyright year range every Reignite copyright line must carry (Jeff 2026-12-28). */
-export const COPYRIGHT_YEARS = '2025-2027';
+export const COPYRIGHT_YEARS = '2019-2027';
 export const YEAR_CHECKED_FILES = ['LICENSE', 'NOTICE', 'README.md', 'Directory.Build.props'];
 
 /** files: { name: text|null }. Every "Copyright (c) ... Reignite" line must carry exactly COPYRIGHT_YEARS; upstream (Apache) attribution lines never mention Reignite and are not touched. */

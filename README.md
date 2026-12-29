@@ -1498,7 +1498,7 @@ version is new to nuget.org and not lower than the highest published. Running it
 `push` unchecked is a build, pack and verify dry run. A weekly workflow (`version-drift.yml`)
 flags a `main` that has been ahead of nuget.org for longer than `driftThresholdDays` in
 `scripts/release-policy.json`. See [CHANGELOG.md](CHANGELOG.md). Check locally with
-`node --test scripts/tests` and `node scripts/check-metadata.mjs`.
+`node --test "scripts/tests/**/*.test.mjs"` and `node scripts/check-metadata.mjs`.
 
 ## Related packages
 
@@ -1508,7 +1508,7 @@ flags a `main` that has been ahead of nuget.org for longer than `driftThresholdD
 ## Licensing
 
 Releases of this package are distributed under the **Reignite Source-Available License 1.0** — see
-[LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright (c) 2025-2027 Reignite Software Performance. All rights
+[LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright (c) 2019-2027 Reignite Software Performance. All rights
 reserved.
 
 - **Free** for development, local, test, QA, staging, evaluation, and proof-of-concept use.
