@@ -18,6 +18,7 @@ permissions:
 jobs:
   build-and-test:
     runs-on: windows-latest   # net472 needs the .NET Framework targeting pack and runtime
+    timeout-minutes: 20       # a hung testhost otherwise runs for the 6-hour default and reports nothing
     strategy:
       fail-fast: false
       matrix:
@@ -46,4 +47,4 @@ jobs:
         run: dotnet build Reignite.Optimizely.Counters.slnx -c Release -f ${{ matrix.framework }} --no-restore
 
       - name: Test (${{ matrix.framework }})
-        run: dotnet test Reignite.Optimizely.Counters.slnx -c Release -f ${{ matrix.framework }} --no-build
+        run: dotnet test Reignite.Optimizely.Counters.slnx -c Release -f ${{ matrix.framework }} --no-build --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none
