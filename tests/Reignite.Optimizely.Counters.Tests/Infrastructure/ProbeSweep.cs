@@ -117,16 +117,22 @@ namespace Reignite.Optimizely.Counters.Tests.Infrastructure
             }
         }
 
+        // Bursts attempted before giving up on seeing a wait. See DriveContentionProbe.
+        private const int MaxContentionBursts = 5;
+
         private static void DriveContentionProbe(IMetricTracker tracker)
         {
+            var watcher = new WaitWatcher(tracker);
+
             // Trigger of zero so the burst always opens, and the shortest window the options allow.
             using var probe = new ContentionProbe(
-                tracker,
+                watcher,
                 new ContentionProbeOptions
                 {
                     BurstTriggerContentionsPerSecond = 0,
                     BurstDurationSeconds = 1,
-                    BurstCooldownSeconds = 0
+                    BurstCooldownSeconds = 0,
+                    MaxBurstsPerHour = MaxContentionBursts
                 },
                 NullLogger<ContentionProbe>.Instance);
 
@@ -137,7 +143,57 @@ namespace Reignite.Optimizely.Counters.Tests.Infrastructure
 
             // The burst is opened from inside Sample and stays open for its window, so the
             // generator has to be running across this call rather than before it.
-            ProbeDriver.SampleOnce(probe);
+            //
+            // More than one burst is allowed for, because a burst is not guaranteed to see a wait.
+            // The runtime reports lock contention to a listener at a limited rate - on the order of
+            // ten events a second whatever the real contention - and delivers the end of each wait
+            // later than its start. A one second window therefore sees a handful of waits, and the
+            // first window in a fresh process sometimes sees none; the probe then publishes the
+            // count but no percentiles, which is what it is meant to do. Retrying until a wait has
+            // been seen keeps the coverage checks about the registry, not about runtime timing.
+            for (var attempt = 0; attempt < MaxContentionBursts && !watcher.WaitSeen; attempt++)
+            {
+                ProbeDriver.SampleOnce(probe);
+            }
+        }
+
+        /// <summary>
+        /// Passes metrics through and notes when a burst wait percentile has been published.
+        /// </summary>
+        private sealed class WaitWatcher : IMetricTracker
+        {
+            private readonly IMetricTracker _inner;
+
+            internal WaitWatcher(IMetricTracker inner) => _inner = inner;
+
+            internal bool WaitSeen { get; private set; }
+
+            public bool IsEnabled => _inner.IsEnabled;
+
+            public void TrackMetric(string name, double value)
+            {
+                if (name == CounterNames.Runtime.Contention.BurstWaitP50Ms)
+                {
+                    WaitSeen = true;
+                }
+
+                _inner.TrackMetric(name, value);
+            }
+
+            public void TrackMetric(string name, double value, string dimension1Name, string dimension1Value) =>
+                _inner.TrackMetric(name, value, dimension1Name, dimension1Value);
+
+            public void TrackMetric(string name, double value,
+                string dimension1Name, string dimension1Value,
+                string dimension2Name, string dimension2Value) =>
+                _inner.TrackMetric(name, value, dimension1Name, dimension1Value, dimension2Name, dimension2Value);
+
+            public void TrackMetric(string name, double value,
+                string dimension1Name, string dimension1Value,
+                string dimension2Name, string dimension2Value,
+                string dimension3Name, string dimension3Value) =>
+                _inner.TrackMetric(name, value, dimension1Name, dimension1Value, dimension2Name, dimension2Value,
+                    dimension3Name, dimension3Value);
         }
 
         /// <summary>
