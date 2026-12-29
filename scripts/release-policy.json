@@ -1,0 +1,5 @@
+{
+  "_comment": "The ONE place release-policy tunables live. driftThresholdDays: how long main may carry a package version that nuget.org does not yet have before the weekly drift check fails.",
+  "driftThresholdDays": 7,
+  "minimumMajorMinor": "1.2"
+}
