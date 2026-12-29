@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\Dxp.Shared\Dxp.Shared.props" />
+  <PropertyGroup>
+    <TargetFrameworks>net472;net8.0;net10.0</TargetFrameworks>
+    <DefineConstants>$(DefineConstants);DXP_APPINSIGHTS</DefineConstants>
+    <RootNamespace>Reignite.Optimizely.Dxp.Telemetry.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Reignite.Optimizely.Dxp.Telemetry.ApplicationInsights\Reignite.Optimizely.Dxp.Telemetry.ApplicationInsights.csproj" />
+  </ItemGroup>
+</Project>
