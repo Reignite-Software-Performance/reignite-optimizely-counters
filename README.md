@@ -176,6 +176,12 @@ registration is not — see [SQL connection pool counters on V11](#sql-connectio
 See [examples/](examples/) for the settings to merge into a V11, V12 or V13 site, and
 [docs/SMOKE_TEST.md](docs/SMOKE_TEST.md) for how to confirm each stage on a real one.
 
+### Reignite incident telemetry (DXP)
+
+`Reignite.Optimizely.Dxp.Telemetry` contributes these counters (cache evictions and related) to the Reignite Profiler's
+incident capture. It sends nothing itself and never touches your Application Insights; export uses the shared Profiler
+sinks. See [docs/DXP_TELEMETRY.md](docs/DXP_TELEMETRY.md).
+
 ### OpenTelemetry, Azure Monitor and Application Insights 3.x
 
 The automatic Application Insights subscription works through `EventCounterCollectionModule`, which
