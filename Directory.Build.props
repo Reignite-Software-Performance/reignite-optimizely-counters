@@ -149,10 +149,12 @@
     <FindLatestVersion>17.1.0</FindLatestVersion>
   </PropertyGroup>
 
-  <!-- DXP telemetry adapters: the SDK-neutral capture contract from the Profiler, consumed from a LOCAL pack only
-       (set DXP_LOCAL_NUGET=<folder holding the 1.0.0 Reignite.Profiler.* packs>; never committed). Nothing is published. -->
+  <!-- Incident telemetry: the config-driven counter listener in Reignite.Profiler.IncidentTelemetry (1.3.0+) replaces the
+       per-product telemetry package. It is referenced ONLY by the NOT-packed tests/Reignite.Optimizely.Counters.Telemetry.Tests
+       (preset drift + end-to-end), never by a shipped package. Until 1.3.0 is published, restore it from a LOCAL pack
+       (set DXP_LOCAL_NUGET=<folder holding Reignite.Profiler.IncidentTelemetry.1.3.0.nupkg>; never committed). -->
   <PropertyGroup>
-    <ProfilerIncidentTelemetryVersion>1.0.0</ProfilerIncidentTelemetryVersion>
+    <ProfilerIncidentTelemetryVersion>1.3.0</ProfilerIncidentTelemetryVersion>
     <RestoreAdditionalProjectSources Condition="'$(DXP_LOCAL_NUGET)' != ''">$(DXP_LOCAL_NUGET)</RestoreAdditionalProjectSources>
   </PropertyGroup>
 

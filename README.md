@@ -178,9 +178,10 @@ See [examples/](examples/) for the settings to merge into a V11, V12 or V13 site
 
 ### Reignite incident telemetry (DXP)
 
-`Reignite.Optimizely.Dxp.Telemetry` contributes these counters (cache evictions and related) to the Reignite Profiler's
-incident capture. It sends nothing itself and never touches your Application Insights; export uses the shared Profiler
-sinks. See [docs/DXP_TELEMETRY.md](docs/DXP_TELEMETRY.md).
+This library ships **no** telemetry package of its own. The Reignite Profiler's `Reignite.Profiler.IncidentTelemetry` (1.3.0+)
+listens to this library's EventCounters through a config-driven listener (`AddReigniteCounterListener`, preset `dxp`) and
+contributes them (cache evictions and related) to incident capture. It never touches your Application Insights; export
+uses the shared Profiler sinks. See [docs/DXP_TELEMETRY.md](docs/DXP_TELEMETRY.md).
 
 ### OpenTelemetry, Azure Monitor and Application Insights 3.x
 
