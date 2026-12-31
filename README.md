@@ -178,7 +178,7 @@ See [examples/](examples/) for the settings to merge into a V11, V12 or V13 site
 
 ### Reignite incident telemetry (DXP)
 
-This library ships **no** telemetry package of its own. The Reignite Profiler's `Reignite.Profiler.IncidentTelemetry` (1.3.0+)
+This library ships **no** telemetry package of its own. The Reignite Profiler's `Reignite.Profiler.Telemetry` (1.2.0)
 listens to this library's EventCounters through a config-driven listener (`AddReigniteCounterListener`, preset `dxp`) and
 contributes them (cache evictions and related) to incident capture. It never touches your Application Insights; export
 uses the shared Profiler sinks. See [docs/DXP_TELEMETRY.md](docs/DXP_TELEMETRY.md).

@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Reignite.Optimizely.Counters.Core.Telemetry;
-using Reignite.Profiler.IncidentTelemetry.Counters;
+using Reignite.Profiler.Telemetry.Counters;
 using Xunit;
 
 namespace Reignite.Optimizely.Counters.Telemetry.Tests
 {
     /// <summary>
-    /// The IncidentTelemetry presets COPY this library's counter names. If a name or the EventSource name changes here
+    /// The Reignite.Profiler.Telemetry presets COPY this library's counter names. If a name or the EventSource name changes here
     /// without the preset following (or the reverse), these fail.
     /// </summary>
     public class PresetDriftTests

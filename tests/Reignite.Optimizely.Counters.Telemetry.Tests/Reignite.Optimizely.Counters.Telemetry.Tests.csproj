@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- NOT packed. Proves the Reignite.Profiler.IncidentTelemetry "dxp" / "commerce" presets still name exactly what Core
+  <!-- NOT packed. Proves the Reignite.Profiler.Telemetry "dxp" / "commerce" presets still name exactly what Core
        publishes, and that real Core EventCounters reach an observation sink through the config-driven listener.
-       Restores IncidentTelemetry from DXP_LOCAL_NUGET until it is published (see Directory.Build.props). -->
+       Restores Reignite.Profiler.Telemetry from the Reignite private feed until 1.2.0 is on nuget.org (see Directory.Build.props, NuGet.config). -->
   <PropertyGroup>
     <TargetFrameworks>net472;net6.0;net8.0;net9.0;net10.0</TargetFrameworks>
     <LangVersion>latest</LangVersion>
@@ -13,7 +13,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
-    <PackageReference Include="Reignite.Profiler.IncidentTelemetry" Version="$(ProfilerIncidentTelemetryVersion)" />
+    <PackageReference Include="Reignite.Profiler.Telemetry" Version="$(ProfilerTelemetryVersion)" />
     <ProjectReference Include="..\..\src\Reignite.Optimizely.Counters.Core\Reignite.Optimizely.Counters.Core.csproj" />
   </ItemGroup>
 </Project>

@@ -7,8 +7,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Reignite.Optimizely.Counters.Core.Telemetry;
-using Reignite.Profiler.IncidentTelemetry;
-using Reignite.Profiler.IncidentTelemetry.Counters;
+using Reignite.Profiler.Telemetry;
+using Reignite.Profiler.Telemetry.Counters;
 using Xunit;
 
 namespace Reignite.Optimizely.Counters.Telemetry.Tests

@@ -149,13 +149,19 @@
     <FindLatestVersion>17.1.0</FindLatestVersion>
   </PropertyGroup>
 
-  <!-- Incident telemetry: the config-driven counter listener in Reignite.Profiler.IncidentTelemetry (1.3.0+) replaces the
-       per-product telemetry package. It is referenced ONLY by the NOT-packed tests/Reignite.Optimizely.Counters.Telemetry.Tests
-       (preset drift + end-to-end), never by a shipped package. Until 1.3.0 is published, restore it from a LOCAL pack
-       (set DXP_LOCAL_NUGET=<folder holding Reignite.Profiler.IncidentTelemetry.1.3.0.nupkg>; never committed). -->
+  <!-- ====================================================================================================================
+       TEMPORARY: PRE-RELEASE FROM THE REIGNITE PRIVATE FEED.
+       The config-driven counter listener lives in Reignite.Profiler.Telemetry (renamed from Reignite.Profiler.IncidentTelemetry;
+       1.2.0 includes everything formerly planned for 1.3.x, incl. RawMetricEvents for net472). It replaces the per-product
+       telemetry package and is referenced ONLY by the NOT-packed tests/Reignite.Optimizely.Counters.Telemetry.Tests
+       (preset drift + end-to-end), never by a shipped package.
+       Until 1.2.0 publishes to nuget.org, the 1.2.0-dev.1 pre-release restores from https://nuget.reigniteperformance.com/v3/index.json
+       (anonymous read, declared in NuGet.config; no credentials).
+       WHEN Reignite.Profiler.Telemetry 1.2.0 IS ON nuget.org: set ProfilerTelemetryVersion to 1.2.0 (or newer) AND delete the
+       "ReigniteFeed" source from NuGet.config.
+       ==================================================================================================================== -->
   <PropertyGroup>
-    <ProfilerIncidentTelemetryVersion>1.3.0</ProfilerIncidentTelemetryVersion>
-    <RestoreAdditionalProjectSources Condition="'$(DXP_LOCAL_NUGET)' != ''">$(DXP_LOCAL_NUGET)</RestoreAdditionalProjectSources>
+    <ProfilerTelemetryVersion>1.2.0-dev.1</ProfilerTelemetryVersion>
   </PropertyGroup>
 
 </Project>

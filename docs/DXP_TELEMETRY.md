@@ -1,11 +1,11 @@
 # Reignite incident telemetry for DXP
 
 This repository ships **no** telemetry package. The former `Reignite.Optimizely.Dxp.Telemetry` contributor was removed:
-`Reignite.Profiler.IncidentTelemetry` 1.3.0 provides a generic, configuration-driven EventCounters listener whose built-in
+`Reignite.Profiler.Telemetry` 1.2.0 (renamed from `Reignite.Profiler.IncidentTelemetry`) provides a generic, configuration-driven EventCounters listener whose built-in
 `dxp` and `commerce` presets name this library's counters.
 
 ```csharp
-services.AddReigniteCounterListener(configuration);        // binds Performance:Agent:IncidentTelemetry:Counters
+services.AddReigniteCounterListener(configuration);        // binds Performance:Agent:IncidentTelemetry:Counters (config section name is unchanged by the rename)
 services.AddReigniteTelemetryApplicationInsights(configuration); // OR ...OpenTelemetry(...): exactly one sink
 ```
 
@@ -26,13 +26,10 @@ fails if a name or the EventSource name differs, and drives real EventCounters t
 
 The listener reads `EventCounters` events. On .NET 6+ this library publishes real `EventCounter`s, so the listener works.
 On .NET Framework (CMS 11) this library publishes raw events named `WriteMetricEvent` and **no** `EventCounters`
-events, so the listener receives nothing there. The removed package used an in-process tap and did work on net472.
+events; the engine's `RawMetricEvents` option (enabled by default, 1.2.0) reads them, so net472 is covered too.
 
-## Local restore (not committed)
+## Restore
 
-Until 1.3.0 is published, restore from a local folder:
-
-```
-set DXP_LOCAL_NUGET=<folder with Reignite.Profiler.IncidentTelemetry.1.3.0.nupkg>
-dotnet test tests\Reignite.Optimizely.Counters.Telemetry.Tests
-```
+Until `Reignite.Profiler.Telemetry` 1.2.0 is on nuget.org, the repo references `1.2.0-dev.1` from Reignite's private feed
+(`ReigniteFeed` in `NuGet.config`, anonymous read, no credentials), so a plain `dotnet test tests\Reignite.Optimizely.Counters.Telemetry.Tests`
+restores it. When 1.2.0 publishes: bump `ProfilerTelemetryVersion` in `Directory.Build.props` and remove the `ReigniteFeed` source.

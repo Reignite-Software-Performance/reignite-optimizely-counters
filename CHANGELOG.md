@@ -3,6 +3,12 @@
 Plain [SemVer](https://semver.org). The source of truth is `<Version>` in `Directory.Build.props`
 (a package may override it in its own csproj). Every package is at 1.2.x or higher.
 
+## Unreleased
+
+- DXP telemetry: the tests consume `Reignite.Profiler.Telemetry` (renamed from `Reignite.Profiler.IncidentTelemetry`)
+  `1.2.0-dev.1` from the Reignite private NuGet feed (temporary; see `Directory.Build.props`). Config section
+  `Performance:Agent:IncidentTelemetry:*` is unchanged. The `DXP_LOCAL_NUGET` local-folder restore is gone.
+
 ## 1.2.0
 
 - Version scheme: plain SemVer, tags `v<semver>`; the publish workflow refuses a tag that does not
